@@ -1,0 +1,3216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RushRoyale-V2.2</title>
+<style>
+/* ------------------ ORIGINAL V2.1 CSS START (kept intact) ------------------ */
+/* ------------------ GENERAL ------------------ */
+body { margin:0; background:#071421; font-family:sans-serif; color:#fff; user-select:none; }
+#game { position:relative; width:100vw; height:100vh; overflow:hidden; }
+
+/* ------------------ FLOORS ------------------ */
+.floor {
+  position:absolute;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #f5e79e, #e2d16b),
+              repeating-linear-gradient(45deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 2px, transparent 2px, transparent 4px);
+  box-shadow: 0 0 20px rgba(255,210,90,0.5), inset 0 0 15px rgba(0,0,0,0.2);
+  border: 2px solid #e2d16b;
+  animation: pulse 3s infinite ease-in-out;
+}
+.floor::after {
+  display: none;
+}
+
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 20px rgba(255,210,90,0.5), inset 0 0 15px rgba(0,0,0,0.2); }
+  50% { box-shadow: 0 0 30px rgba(255,210,90,0.7), inset 0 0 20px rgba(0,0,0,0.25); }
+}
+
+/* ------------------ DECKS ------------------ */
+.deck {
+  position: absolute;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+  box-shadow: 0 0 15px rgba(0,255,153,0.5), inset 0 0 10px rgba(0,255,153,0.2);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 5px;
+}
+
+/* Units inside deck */
+.deck .unit {
+  font-size: 32px;
+  pointer-events: none;
+  user-select: none;
+  transition: none;
+}
+
+/* Unit cards inside deck */
+.unit-card {
+  width: 60px;
+  height: 70px;
+  background: linear-gradient(145deg, #222, #111);
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(0,255,153,0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 5px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  font-size: 16px;
+}
+
+.unit-card:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 20px rgba(0,255,153,0.7);
+}
+
+.deck .unit-icon {
+  font-size: 32px; /* deck icons stay this size */
+}
+
+.unit-cost {
+  font-size: 14px;
+  margin-top: 4px;
+  color: #ffcc00;
+  font-weight: bold;
+}
+
+/* ------------------ UNITS (Grid/Board) ------------------ */
+.unit {
+  user-select: none;
+  cursor: grab;
+  position: relative;
+}
+
+.unit.dragging {
+  cursor: grabbing;
+  pointer-events: none;
+  text-shadow: 0 0 8px #fff, 0 0 12px #ffd700;
+  transform: translate(-50%, -50%);
+}
+
+/* -------------------- UNIT PLATE STYLING -------------------- */
+.unit-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* -------------------- UNIT PLATE -------------------- */
+.unit-plate {
+  position: absolute;
+  width: 82px;
+  height: 76px;
+  left: 30%;                 /* center horizontally in slot */
+  top: 40%;                  /* center vertically in slot */
+  transform: translate(-50%, -50%); /* truly center */
+  border-radius: 50%;
+  background: transparent;   /* remove background if needed */
+  box-shadow: none;          /* remove shadows if needed */
+  z-index: 1;
+  backface-visibility: hidden; 
+  will-change: transform, clip-path;
+}
+
+/* -------------------- UNIT ICON -------------------- */
+.unit-container .unit-icon {
+  position: absolute;
+  left: 50%;                 /* center horizontally */
+  top: 50%;                  /* vertical center relative to plate */
+  transform: translate(-50%, -50%); /* sit exactly in middle of plate */
+  font-size: 50px;           /* adjust size as you want */
+  z-index: 2;
+  backface-visibility: hidden;
+}
+
+/* Tier 1: Light Raw Wood Circle */
+.unit-plate.tier-1 {
+  position: absolute;
+  width: 70%;
+  height: 70%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%,
+    #f7e2b5 10%,  /* pale creamy center */
+    #e5c185 45%,  /* golden mid-tone */
+    #cfa66b 75%,  /* warm light brown outer */
+    #b6854a 100%  /* subtle edge contrast */
+  );
+  box-shadow:
+    inset 0 0 6px rgba(255, 255, 255, 0.4),
+    0 0 8px rgba(190, 130, 60, 0.4);
+  filter: brightness(1.1) contrast(1.05) saturate(1.1);
+  border: 1px solid rgba(200, 160, 100, 0.5);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* Tier 2 */
+.unit-plate.tier-2 {
+  width: 100%;
+  height: 100%;
+  top: 0%;
+  left: 0%;
+  background: radial-gradient(circle at 50% 50%,
+    #eacb95 10%,
+    #d3aa6e 45%,
+    #b98a55 75%,
+    #9e6e39 100%
+  );
+  -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M0,50 C20,20 80,20 100,50 C80,80 20,80 0,50 Z"/></svg>') center/contain no-repeat;
+  mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M0,50 C20,20 80,20 100,50 C80,80 20,80 0,50 Z"/></svg>') center/contain no-repeat;
+  transform: rotate(-45deg);
+  box-shadow:
+    inset 0 0 6px rgba(255, 255, 255, 0.4),
+    0 0 8px rgba(190, 130, 60, 0.4);
+  border: 1px solid rgba(200, 160, 100, 0.5);
+  filter: brightness(1.1) contrast(1.05) saturate(1.1);
+}
+
+/* Tier 3 */
+.unit-plate.tier-3 {
+  position: absolute;
+  width: 80%;
+  height: 75%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 50% 50%,
+    #eacb95 10%,
+    #d3aa6e 45%,
+    #b98a55 75%,
+    #9e6e39 100%
+  );
+  box-shadow:
+    inset 0 0 6px rgba(255, 255, 255, 0.4),
+    0 0 8px rgba(190, 130, 60, 0.4);
+  z-index: 1;
+  clip-path: polygon(50% 5%, 95% 90%, 5% 90%);
+  border-radius: 12px;
+  border: 1px solid rgba(200, 160, 100, 0.5);
+  filter: brightness(1.1) contrast(1.05) saturate(1.1);
+}
+
+/* Tier 4 */
+.unit-plate.tier-4 {
+  position: absolute;
+  width: 74%;
+  height: 80%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  clip-path: polygon(10% 10%, 90% 10%, 90% 90%, 10% 90%);
+  background: radial-gradient(circle at 50% 50%,
+    #eacb95 10%,
+    #d3aa6e 45%,
+    #b98a55 75%,
+    #9e6e39 100%
+  );
+  box-shadow:
+    inset 0 0 6px rgba(255, 255, 255, 0.4),
+    0 0 8px rgba(190, 130, 60, 0.4);
+  border-radius: 8px;
+  z-index: 1;
+  border: 1px solid rgba(200, 160, 100, 0.5);
+  filter: brightness(1.1) contrast(1.05) saturate(1.1);
+}
+
+/* Tier 5 */
+.unit-plate.tier-5 {
+  position: absolute;
+  width: 100%;
+  height: 70%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 50% 50%,
+    #ddb278 10%,
+    #c59454 45%,
+    #a9773f 75%,
+    #8a5a28 100%
+  );
+  -webkit-mask: url('data:image/svg+xml;utf8,\
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\
+  <polygon points="50,2 98,38 80,98 20,98 2,38"/></svg>') center/contain no-repeat;
+  mask: url('data:image/svg+xml;utf8,\
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\
+  <polygon points="50,2 98,38 80,98 20,98 2,38"/></svg>') center/contain no-repeat;
+  box-shadow:
+    inset 0 0 6px rgba(255, 255, 255, 0.4),
+    0 0 8px rgba(190, 130, 60, 0.4);
+  border: 1px solid rgba(200, 160, 100, 0.5);
+  filter: brightness(1.1) contrast(1.05) saturate(1.1);
+}
+
+/* Tier 6 */
+.unit-plate.tier-6 {
+  position: absolute;
+  width: 100%;
+  height: 70%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 50% 50%,
+    #eacb95 10%,
+    #d3aa6e 45%,
+    #b98a55 75%,
+    #9e6e39 100%
+  );
+  -webkit-mask: url('data:image/svg+xml;utf8,\
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\
+  <polygon points="25,0 75,0 100,50 75,100 25,100 0,50"/></svg>') center/contain no-repeat;
+  mask: url('data:image/svg+xml;utf8,\
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\
+  <polygon points="25,0 75,0 100,50 75,100 25,100 0,50"/></svg>') center/contain no-repeat;
+  box-shadow:
+    inset 0 0 6px rgba(255, 255, 255, 0.4),
+    0 0 8px rgba(190, 130, 60, 0.4);
+  border: 1px solid rgba(200, 160, 100, 0.5);
+  filter: brightness(1.1) contrast(1.05) saturate(1.1);
+}
+
+/* Tier 7 */
+.unit-plate.tier-7 {
+  position: absolute;
+  width: 90%;
+  height: 90%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 50% 50%,
+    #eacb95 10%,
+    #d3aa6e 45%,
+    #b98a55 75%,
+    #9e6e39 100%
+  );
+  -webkit-mask: url('data:image/svg+xml;utf8,\
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\
+  <polygon points="50,3 88,18 98,57 75,95 25,95 2,57 12,18"/></svg>') center/contain no-repeat;
+  mask: url('data:image/svg+xml;utf8,\
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\
+  <polygon points="50,3 88,18 98,57 75,95 25,95 2,57 12,18"/></svg>') center/contain no-repeat;
+  box-shadow:
+    inset 0 0 6px rgba(255, 255, 255, 0.4),
+    0 0 8px rgba(190, 130, 60, 0.4);
+  border: 1px solid rgba(200, 160, 100, 0.5);
+  filter: brightness(1.1) contrast(1.05) saturate(1.1);
+  transition: all 0.3s ease-in-out;
+}
+
+/* ------------------ HUDs ------------------ */
+.hud { 
+  position:absolute; 
+  border-color:#ffcc00; 
+  line-height:50px; 
+  text-align:center; 
+  border-radius:8px; 
+  font-weight:600; 
+  background:none;
+}
+
+#playerMoney {
+  position: absolute;
+  top: 1062px;
+  left: 1034px;
+  width: 130px;
+  height: 50px;
+  background: rgba(255, 248, 230, 0.25); /* light creamy with low opacity */
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  text-align: center;
+  line-height: 52px;
+  font-weight: bold;
+  font-size: 20px;
+  color: #fffdf3;
+  text-shadow: 0 0 6px #ffffff, 0 0 14px #ffe8b0;
+  box-shadow: 0 0 10px rgba(255,255,240,0.3);
+  backdrop-filter: blur(6px); /* soft glassy feel */
+  z-index: 1000;
+}
+
+#waveTimerHud {
+  position: absolute;
+  top: 540px;
+  left: 48%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+/* board background */
+.timer-board {
+  position: absolute;
+  top: -20px;
+  left: 62%;
+  transform: translateX(-50%);
+  width: 780px;
+  height: 80px;
+  
+  /* gradient wood tone fading to transparent sides */
+  background: linear-gradient(
+    90deg,
+    rgba(92, 64, 33, 0) 0%,        /* fully faded edge */
+    rgba(139, 98, 52, 0.55) 20%,   /* rich brown builds in */
+    rgba(139, 98, 52, 0.8) 50%,    /* warm brown center */
+    rgba(139, 98, 52, 0.55) 80%,   /* fade back out */
+    rgba(92, 64, 33, 0) 100%       /* fully transparent edge again */
+  );
+  
+  border: 2px solid rgba(224, 192, 128, 0.35);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 10px rgba(255, 240, 200, 0.2),
+    0 0 25px rgba(90, 60, 20, 0.35);
+  backdrop-filter: blur(3px);
+  z-index: 1000;
+  transition: all 0.3s ease;
+}
+
+.timer-text {
+  position: relative;
+  top: 4px;
+  left: 18%;
+  font-size: 28px;
+  font-weight: bold;
+  color: #fff3d1;
+  text-shadow:
+    0 0 6px rgba(255, 240, 200, 0.7),
+    0 0 14px rgba(180, 130, 50, 0.5);
+  z-index: 1001;
+}
+
+/* ------------------ GATES ------------------ */
+#playerGate, #enemyGate {
+  z-index: 30;
+  background: none;
+  font-size: 20px; 
+}
+
+/* ------------------ BUTTON ------------------ */
+.button {
+  position:absolute;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #ffd84c, #ffb400);
+  box-shadow: 0 0 15px rgba(255,210,90,0.6), inset 0 0 10px rgba(255,210,90,0.3);
+  color:#000;
+  font-weight:bold;
+  font-size:16px;
+  cursor:pointer;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  text-align:center;
+  user-select: none;
+  z-index: 10;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.button:hover { transform: scale(1.03); box-shadow: 0 0 25px rgba(255,210,90,0.8); }
+.button.disabled {
+  background: gray !important;
+  cursor: not-allowed !important;
+  box-shadow: 0 0 10px rgba(100,100,100,0.5) !important;
+  color: #555 !important;
+}
+
+/* ------------------ GRIDS ------------------ */
+.grid div[data-unit] *,
+.unit-container,
+.unit-icon,
+.unit-plate {
+  cursor: inherit; /* inherits grab from parent slot */
+}
+
+.grid { width:100%; height:100%; display:grid; gap:2px; }
+.floor .grid { grid-template-rows:repeat(3,1fr); grid-template-columns:repeat(5,1fr); }
+/* default slot appearance (not draggable) */
+.grid div {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  position: relative;
+  user-select: none;
+  cursor: default; /* <-- no grab on empty slots */
+}
+
+/* visually highlight valid drop target under cursor while dragging */
+.grid div.drag-hover {
+  outline: 2px solid #00ffcc;
+  box-shadow: 0 0 15px #00ffcc;
+}
+
+/* show grab cursor only on slots that actually have a unit attached
+   (we set slot.dataset.unit = unitName in JS when placing a unit) */
+.grid div[data-unit] {
+  cursor: grab;
+}
+
+/* ------------------ FLOOR WALLS ------------------ */
+.floor-wall {
+  position: absolute;
+  background: linear-gradient(180deg, #3a3a3a 0%, #222 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,0.1),
+    inset 0 -2px 6px rgba(0,0,0,0.6),
+    0 0 10px rgba(0,0,0,0.4);
+  border: none;             /* removes that fake outline */
+  border-radius: 0;         /* sharp edge, fits tight */
+  z-index: 40;
+}
+
+/* perfectly flush fit around the floor */
+.floor-wall.top {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 12px;
+  transform: translateY(-12px);
+  background: linear-gradient(to bottom, #5c5c5c, #2d2d2d);
+}
+
+.floor-wall.bottom {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 12px;
+  transform: translateY(12px);
+  background: linear-gradient(to top, #5c5c5c, #2d2d2d);
+}
+
+.floor-wall.left {
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 100%;
+  transform: translateX(-12px);
+  background: linear-gradient(to right, #5c5c5c, #2d2d2d);
+}
+
+.floor-wall.right {
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: 100%;
+  transform: translateX(12px);
+  background: linear-gradient(to left, #5c5c5c, #2d2d2d);
+}
+
+/* ------------------ PATHS ------------------ */
+#pathsSVG {
+  position:absolute;
+  top:0; left:0;
+  width:100%; height:100%;
+  pointer-events: none;
+}
+
+/* ------------------ MAP LABEL ------------------ */
+.map-label {
+  position:absolute;
+  background:rgba(0,0,0,0.5);
+  padding:4px 6px;
+  border-radius:6px;
+  font-size:13px;
+  pointer-events:none;
+}
+
+/* ------------------ ZOMBIES ------------------ */
+.zombie {
+  position: absolute;
+  font-size: 32px;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s linear;
+  user-select: none;
+  pointer-events: none;
+  z-index: 45; /* above walls */
+  will-change: transform;
+}
+
+/* Normal zombies' health text */
+.zombie-hp {
+  position: absolute;
+  bottom: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 17px;                 /* smaller for normal zombies */
+  font-weight: 700;
+  color: #d4b469;                  /* warm dark gold for visibility */
+  text-shadow: 0 0 3px #000, 0 0 6px #000; /* crisp outline */
+  z-index: 999;                    /* above walls */
+  pointer-events: none;
+}
+
+/* Boss HP: purple, bold, readable on dark background */
+.boss-hp {
+  font-size: 32px;                 /* bigger font */
+  color: #9b59b6;         /* tasteful purple (change if you want brighter) */
+  font-weight: 800;       /* bold */
+  text-shadow: 0 0 6px rgba(155,89,182,0.65); /* glow to pop on dark bg */
+  letter-spacing: 0.5px;
+  /* don't set font-size here unless you want a different size than .zombie-hp */
+}
+
+/* Boss spawn + aura animations */
+@keyframes bossSpawn {
+  0%   { transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 0; filter: brightness(0.3) blur(4px); }
+  60%  { transform: translate(-50%, -50%) scale(1.3) rotate(8deg); opacity: 1; filter: brightness(1.3) blur(0); }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; filter: brightness(1) blur(0); }
+}
+
+@keyframes bossAura {
+  0%   { box-shadow: 0 0 25px 6px rgba(138,53,255,0.4); filter: brightness(1); }
+  50%  { box-shadow: 0 0 45px 12px rgba(138,53,255,0.8); filter: brightness(1.2); }
+  100% { box-shadow: 0 0 25px 6px rgba(138,53,255,0.4); filter: brightness(1); }
+}
+
+/* When boss appears */
+.boss.spawn {
+  animation: bossSpawn 0.8s ease-out forwards, bossAura 2s ease-in-out infinite 0.8s;
+  filter: drop-shadow(0 0 10px rgba(138,53,255,0.6));
+}
+
+/* ------------------ EFFECTS ------------------ */
+.ice-effect {
+  font-size: 12px;
+  text-shadow: 0 0 8px #9ee8ff, 0 0 15px #b3f0ff;
+  animation: frostGlow 0.6s infinite alternate;
+}
+@keyframes frostGlow { 0% { opacity:0.7; transform:translateX(-50%) scale(1);} 100% {opacity:1; transform:translateX(-50%) scale(1.1);} }
+
+.lightning-bolt {
+  position:absolute;
+  width:3px;
+  background: linear-gradient(90deg,#fff78a,#ffd700,#ffcc00);
+  box-shadow: 0 0 10px #ffea00,0 0 20px #ffd700;
+  z-index:25;
+  pointer-events:none;
+  border-radius:2px;
+  transform-origin:left center;
+  animation: lightningFlicker 0.12s infinite alternate;
+}
+@keyframes lightningFlicker { 0%,100% {opacity:1; box-shadow:0 0 8px #fff78a,0 0 16px #ffd700;} 50% {opacity:0.7; box-shadow:0 0 20px #ffea00,0 0 30px #ffcc00;} }
+
+.poison-effect { font-size:16px; animation:poisonGlow 0.5s infinite alternate; }
+@keyframes poisonGlow {0% {filter: drop-shadow(0 0 2px #00ff00);opacity:0.8;} 100% {filter: drop-shadow(0 0 10px #00ff00);opacity:1;} }
+
+.fire-effect { font-size:18px; text-shadow:0 0 8px #ff5500,0 0 15px #ff2200; opacity:0.9; }
+@keyframes fireBurst { 0%{transform:translateX(-50%) scale(0.8);opacity:0.7;} 50%{transform:translateX(-50%) scale(1.4);opacity:1;} 100%{transform:translateX(-50%) scale(1);opacity:0;} }
+
+@keyframes floatDamage {0%{opacity:1; transform:translate(-50%,0) scale(1);}100%{opacity:0; transform:translate(-50%,-40px) scale(1.3);}}
+.damage-text {position:absolute; color:#ff2b2b; font-weight:800; font-size:20px; text-shadow:0 0 4px #000; pointer-events:none; z-index:99; animation:floatDamage 0.8s ease-out forwards;}
+
+/* ------------------ ORIGINAL V2.1 CSS END ------------------ */
+
+
+/* ------------------ GLOBAL LOBBY STYLES ------------------ */
+#lobbyOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #041022, #0a1b35);
+  color: #fff;
+  font-family: "Poppins", sans-serif;
+  overflow: hidden;
+  z-index: 99999;
+  pointer-events: auto;
+}
+
+/* animated sky background */
+#lobbyOverlay::before,
+#lobbyOverlay::after {
+  content: "☁️☁️☁️";
+  position: absolute;
+  top: 20%;
+  font-size: 120px;
+  opacity: 0.1;
+  animation: cloudDrift 60s linear infinite;
+}
+#lobbyOverlay::after {
+  top: 60%;
+  animation-duration: 90s;
+  opacity: 0.07;
+}
+@keyframes cloudDrift {
+  0% { transform: translateX(-30%); }
+  100% { transform: translateX(130%); }
+}
+
+/* pages container */
+#lobbyPages {
+  flex: 1;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.lobby-page {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateX(40px);
+  transition: all 0.4s ease;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.lobby-page.active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+/* bottom navigation bar */
+#lobbyNav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: rgba(10, 25, 45, 0.8);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 10px 0;
+  height: 70px;
+  backdrop-filter: blur(6px);
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  color: #8aa0c2;
+  font-size: 22px;
+  cursor: pointer;
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.nav-btn.active {
+  color: #ffd84c;
+  transform: scale(1.2);
+}
+
+/* ---------------- HOME PAGE ---------------- */
+.home-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #0b2447, #19376d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  color: #ffd84c;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+}
+
+#profileName {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+#profileTrophies {
+  font-size: 16px;
+  color: #ffd84c;
+}
+
+.main-battle {
+  padding: 18px 50px;
+  border: none;
+  border-radius: 16px;
+  font-size: 20px;
+  font-weight: 800;
+  background: linear-gradient(145deg, #ffd84c, #ffb400);
+  cursor: pointer;
+  animation: pulseGlow 3s infinite;
+}
+
+/* ---------------- INVENTORY PAGE (Fixed Layout & Cards) ---------------- */
+#page-inventory {
+  padding-top: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+#page-inventory .inventory-wrap {
+  width: 100%;
+  max-width: 95%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 20px;
+  padding-top: 30px;
+  box-sizing: border-box;
+}
+
+/* Deck Slots */
+#page-inventory #deckSlots {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+
+#page-inventory .deck-slot {
+  width: 84px;
+  height: 110px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+  border: 1px solid rgba(160,220,255,0.12);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:34px;
+  color: #eaf6ff;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+#page-inventory .deck-slot:hover { transform: scale(1.05); }
+#page-inventory .deck-slot[data-card] {
+  background: linear-gradient(145deg,#e8f8ff,#c9e9ff);
+  color:#002540;
+  box-shadow:0 8px 18px rgba(80,170,255,0.12);
+}
+
+/* Inventory Grid */
+#page-inventory #inventoryGrid {
+  width: 900px;
+  max-width: 95%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 16px;
+  max-height: calc(100vh - 340px);
+  overflow-y: auto;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+/* Unit Card */
+#page-inventory .unit-card {
+  position: relative;
+  width: 120px;
+  height: 160px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #e9f9ff, #d7f1ff);
+  border: 2px solid #9fd1ff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:10px;
+  box-sizing:border-box;
+  cursor:pointer;
+  transition: transform 0.16s ease, box-shadow 0.2s ease;
+  color:#002740;
+  text-align:center;
+}
+
+#page-inventory .unit-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 18px rgba(50,160,230,0.15);
+}
+
+#page-inventory .unit-card.selected {
+  outline: 3px solid #66ccff;
+  box-shadow: 0 0 20px rgba(102,204,255,0.4);
+}
+
+/* Proper Layout: name -> emoji -> level */
+#page-inventory .unit-info {
+  font-size: 14px;
+  font-weight: 600;
+  color: #00304a;
+  margin-bottom: 4px;
+}
+
+#page-inventory .unit-emoji {
+  font-size: 38px;
+  margin: 6px 0;
+}
+
+#page-inventory .unit-lvl {
+  font-size: 12px;
+  color: #004477;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 8px;
+  padding: 2px 6px;
+  margin-top: 4px;
+}
+
+/* Scrollbar */
+#page-inventory #inventoryGrid::-webkit-scrollbar { width:10px; }
+#page-inventory #inventoryGrid::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius:8px; }
+
+/* PLACEHOLDER PAGES */
+.coming-soon {
+  opacity: 0.6;
+  font-size: 20px;
+}
+
+/* transition clouds */
+#transitionLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100000;
+  display: none;
+}
+#transitionLayer.active {
+  display: block;
+}
+#transitionLayer .cloud {
+  position: absolute;
+  top: 10%;
+  width: 60%;
+  height: 50%;
+  background: radial-gradient(circle, #fff, #cdeeff);
+  border-radius: 50%;
+  filter: blur(30px);
+  opacity: 0.95;
+}
+#cloudLeft { left: -40%; }
+#cloudRight { right: -40%; }
+#plane {
+  position: absolute;
+  left: 50%;
+  bottom: -20%;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 80px;
+  font-size: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Animations */
+@keyframes cloudMoveLeft {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(160%); }
+}
+@keyframes cloudMoveRight {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-160%); }
+}
+@keyframes planeRise {
+  0% { bottom: -20%; }
+  100% { bottom: 110%; }
+}
+
+#transitionLayer.start #cloudLeft {
+  animation: cloudMoveLeft 900ms forwards;
+}
+#transitionLayer.start #cloudRight {
+  animation: cloudMoveRight 900ms forwards;
+}
+#transitionLayer.start #plane {
+  animation: planeRise 900ms forwards;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(255, 216, 76, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(255, 216, 76, 0.9);
+    transform: scale(1.05);
+  }
+}
+
+</style>
+</head>
+<body>
+<div id="game">
+
+<!-- ========== LOBBY OVERLAY ========== -->
+<div id="lobbyOverlay">
+  <div id="lobbyPages">
+
+    <!-- HOME -->
+    <section id="page-home" class="lobby-page active">
+      <div class="home-panel">
+        <div class="avatar" id="profileAvatar">D</div>
+        <div id="profileName">Danish</div>
+        <div id="profileTrophies">🏆 1200</div>
+        <button id="battleBtnLobby" class="main-battle">BATTLE</button>
+      </div>
+    </section>
+
+    <!-- INVENTORY -->
+    <section id="page-inventory" class="lobby-page">
+      <div class="inventory-wrap">
+        <div class="lobby-left">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div id="profileAvatar2" style="width:64px;height:64px;border-radius:12px;background:#123;display:flex;align-items:center;justify-content:center;font-size:28px;">D</div>
+            <div>
+              <div id="profileName2" style="font-size:20px;font-weight:700;">Danish</div>
+              <div id="profileCardsCount" style="font-size:13px;color:#ccc;">Cards: 5 / 50</div>
+            </div>
+          </div>
+
+          <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.04);" />
+
+          <div style="font-weight:700;margin-bottom:8px;">Your Deck (5)</div>
+          <div id="deckSlots" style="display:flex;gap:8px;justify-content:space-between;">
+            <div class="deck-slot" data-slot="0"></div>
+            <div class="deck-slot" data-slot="1"></div>
+            <div class="deck-slot" data-slot="2"></div>
+            <div class="deck-slot" data-slot="3"></div>
+            <div class="deck-slot" data-slot="4"></div>
+          </div>
+
+          <div style="font-size:12px;color:#aaa;margin-top:10px;">
+            Click a card in inventory to add/remove from deck. Drag within deck to reorder later.
+          </div>
+        </div>
+
+        <div class="lobby-right">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-weight:800;font-size:20px;">Card Inventory</div>
+          </div>
+          <div id="inventoryGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOP -->
+    <section id="page-shop" class="lobby-page">
+      <div class="coming-soon">Shop Coming Soon 🛒</div>
+    </section>
+
+    <!-- CLAN -->
+    <section id="page-clan" class="lobby-page">
+      <div class="coming-soon">Clan System Coming Soon ⚔️</div>
+    </section>
+
+    <!-- EVENT -->
+    <section id="page-event" class="lobby-page">
+      <div class="coming-soon">Events Loading ⏳</div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAV BAR -->
+  <div id="lobbyNav">
+    <button data-target="home" class="nav-btn active">🏠</button>
+    <button data-target="inventory" class="nav-btn">🃏</button>
+    <button data-target="shop" class="nav-btn">🛍️</button>
+    <button data-target="clan" class="nav-btn">👥</button>
+    <button data-target="event" class="nav-btn">🎉</button>
+  </div>
+
+  <!-- Transition layer -->
+  <div id="transitionLayer">
+    <div id="cloudLeft" class="cloud"></div>
+    <div id="cloudRight" class="cloud"></div>
+    <div id="plane" class="plane">✈️</div>
+  </div>
+</div>
+<!-- ===== end lobby overlay ===== -->
+
+
+<canvas id="backgroundCanvas"></canvas>
+
+#backgroundCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0; /* keeps it under the game HUD or entities */
+}
+
+<!-- Gate Health HUDs -->
+<div class="hud" id="playerGate" style="top:1060px; left:1560px; width:110px; height:56px;">❤️❤️❤️</div>
+<div class="hud" id="enemyGate" style="top:16px; left:1570px; width:88px; height:56px;">❤️❤️❤️</div>
+
+  <!-- Player Floor -->
+  <div class="floor" id="playerFloor" style="top:690px; left:927px; width:640px; height:320px;">
+    <div class="floor-wall top"></div>
+    <div class="floor-wall left"></div>
+    <div class="floor-wall right"></div>
+    <div class="grid">
+      <div></div><div></div><div></div><div></div><div></div>
+      <div></div><div></div><div></div><div></div><div></div>
+      <div></div><div></div><div></div><div></div><div></div>
+    </div>
+  </div>
+
+  <!-- Enemy Floor -->
+  <div class="floor" id="enemyFloor" style="top:110px; left:927px; width:640px; height:320px;">
+    <div class="floor-wall bottom"></div>
+    <div class="floor-wall left"></div>
+    <div class="floor-wall right"></div>
+    <div class="grid">
+      <div></div><div></div><div></div><div></div><div></div>
+      <div></div><div></div><div></div><div></div><div></div>
+      <div></div><div></div><div></div><div></div><div></div>
+    </div>
+  </div>
+
+<!-- Player Deck HUD -->
+<div class="deck" id="playerDeck" style="top:1136.67px; left:1031.34px; width:436px; height:80px;">
+  <!-- Cards will be generated dynamically -->
+</div>
+
+<!-- Enemy Deck HUD -->
+<div class="deck" id="enemyDeck" style="top:9.33px; left:1114px; width:423px; height:74px;">
+  <!-- Cards will be generated dynamically -->
+</div>
+
+  <!-- HUDs -->
+<div id="playerMoney">💸200</div>
+
+  <div class="hud" id="enemyMoney" style="top:21.3333px; left:946.33px; width:88px; height:56px; display:none;">$ Money</div>
+
+  <div id="waveTimerHud">
+    <div class="timer-board"></div>
+    <span class="timer-text">Wave: 120s</span>
+  </div>
+
+
+  <!-- Summon Button -->
+  <div class="button" id="summonBtn" style="top:1061.67px; left:1204.67px; width:140px; height:56px;">Summon 💸50</div>
+
+
+</div>
+
+<script>
+/* ========================= ORIGINAL V2.1 JS (kept intact) ========================= */
+/* (I did not remove or rewrite your V2.1 game logic — only appended lobby glue below) */
+
+/* -------------------- ELEMENTS -------------------- */
+const playerFloor = document.getElementById('playerFloor');
+const gridSlots = Array.from(playerFloor.querySelectorAll('.grid div'));
+const summonBtn = document.getElementById('summonBtn');
+const playerMoneyHud = document.getElementById('playerMoney');
+
+const playerGateHud = document.getElementById('playerGate');
+const enemyGateHud = document.getElementById('enemyGate');
+
+const enemyFloor = document.getElementById('enemyFloor');
+const enemySlots = Array.from(enemyFloor.querySelectorAll('.grid div'));
+const enemyMoneyHud = document.getElementById('enemyMoney');
+
+const game = document.getElementById('game');
+
+let playerMoney = 100;
+let summonCost = 10;
+let enemyMoney = 100;
+let enemySummonCost = 10;
+let playerGateHealth = 3;
+let enemyGateHealth = 3;
+
+summonBtn.addEventListener('mousedown', e => e.preventDefault());
+
+/* -------------------- UNITS -------------------- */
+class Unit {
+  constructor(name, icon, attackSpeed, damage) {
+    this.name = name;
+    this.icon = icon;
+    this.attackSpeed = attackSpeed;
+    this.damage = damage;
+    this.cooldown = false;
+    this.tier = 1; // default tier 1
+  }
+
+  applyTierModifiers() {
+    // reserved for non-speed modifiers
+  }
+
+  attack(targets) {}
+}
+
+class Archer extends Unit { constructor(){ super("Archer","🏹",0.46,12); } }
+class FireMage extends Unit { constructor(){ super("Fire Mage","🔥",1.0,22); } }
+class ColdMage extends Unit { constructor(){ super("Cold Mage","❄️",1.2,10); } }
+class LightningMage extends Unit { constructor(){ super("Lightning Mage","⚡",0.8,16); } }
+class Poisoner extends Unit { constructor(){ super("Poisoner","☠️",0.9,8); } }
+// -------------------- BOMBARDIER --------------------
+class Bombardier extends Unit {
+  constructor(){
+    super("Bombardier","💣",0.90,33);
+    // stun behaviour per-instance (chance decreases after use)
+    this.stunChance = 0.04;     // 4% initial
+    this.stunDecay = 0.6;      // multiply chance by this after a successful stun
+    this.stunDuration = 3.0;   // seconds
+  }
+}
+
+const unitTypes = [Archer, FireMage, ColdMage, LightningMage, Poisoner, Bombardier];
+
+/* -------------------- UNIT PLATE CREATION -------------------- */
+function createUnitPlate(tier) {
+  const plate = document.createElement('div');
+  plate.className = `unit-plate tier-${tier}`;
+  return plate;
+}
+
+// -------------------- VISUAL HELPERS (NEW) --------------------
+// Render a unit inside a slot using the container + plate + icon markup
+function renderUnitInSlot(slot, unit) {
+  if (!slot) return;
+  slot.unit = unit;
+  slot.dataset.unit = unit.name;
+  slot.innerHTML = ''; // clear
+  const container = document.createElement('div');
+  container.className = 'unit-container';
+
+  const plate = createUnitPlate(unit.tier);
+  const icon = document.createElement('div');
+  icon.className = 'unit-icon';
+  icon.textContent = unit.icon;
+
+  // ensure icon sits above plate
+  plate.style.zIndex = 2;
+  icon.style.zIndex = 3;
+
+  container.appendChild(plate);
+  container.appendChild(icon);
+
+  // make sure the container does not overflow
+  slot.appendChild(container);
+  updateSlotCursor(slot);
+}
+
+// Clear visuals (remove DOM children and dataset) but keep slot reference
+function clearSlotVisual(slot) {
+  if (!slot) return;
+  slot.unit = null;
+  delete slot.dataset.unit;
+  slot.innerHTML = '';
+  updateSlotCursor(slot);
+}
+
+/* -------------------- MERGE / TIER CONSTANTS -------------------- */
+const MAX_TIER = 7;
+const tierSpeed = {
+  'Archer':        [0.46, 0.40, 0.36, 0.30, 0.24, 0.17, 0.10],
+  'Fire Mage':     [1.00, 0.90, 0.83, 0.74, 0.65, 0.55, 0.40],
+  'Cold Mage':     [1.20, 1.10, 1.00, 0.94, 0.85, 0.75, 0.60],
+  'Lightning Mage':[0.80, 0.70, 0.63, 0.54, 0.45, 0.35, 0.20],
+  'Poisoner':      [0.90, 0.80, 0.73, 0.64, 0.55, 0.45, 0.30],
+  'Bombardier':      [0.90, 0.80, 0.73, 0.64, 0.55, 0.45, 0.30]
+};
+
+function getTierSpeed(unitName, tier) {
+  const arr = tierSpeed[unitName];
+  if (!arr) return undefined;
+  const idx = Math.max(0, Math.min(tier - 1, MAX_TIER - 1));
+  return arr[idx];
+}
+
+/* -------------------- PLAYER DECK CARDS -------------------- */
+
+// Master list of all available units (inventory pool)
+const allUnits = [
+  { name: 'Archer', icon: '🏹', level: 1, baseCost: 100, damage:12, speed:0.46 },
+  { name: 'Fire Mage', icon: '🔥', level: 1, baseCost: 100, damage:22, speed:1.00 },
+  { name: 'Cold Mage', icon: '❄️', level: 1, baseCost: 100, damage:10, speed:1.20 },
+  { name: 'Lightning Mage', icon: '⚡', level: 1, baseCost: 100, damage:16, speed:0.80 },
+  { name: 'Poisoner', icon: '☠️', level: 1, baseCost: 100, damage:8, speed:0.90 },
+  { name: 'Bombardier', icon: '💣', level: 1, baseCost: 100, damage:33, speed:0.90 }
+];
+
+// will be filled from lobby selection
+let deckUnits = [];
+let selectedDeck = []; // lobby selection before battle
+
+// enemy deck mirrors player's deck (gets filled when match starts)
+let enemyDeckUnits = [];
+
+/* ---------- UPGRADE DATA FOR ALL UNITS ---------- */
+const unitUpgradeData = {
+  Archer: { levels: [
+    { damage: 12, cost: 0 }, { damage: 20, cost: 100 }, { damage: 32, cost: 200 },
+    { damage: 45, cost: 400 }, { damage: 64, cost: 700 }
+  ]},
+  FireMage: { levels: [
+    { damage: 22, burn: 10, cost: 0 }, { damage: 34, burn: 20, cost: 100 },
+    { damage: 50, burn: 30, cost: 200 }, { damage: 70, burn: 40, cost: 400 },
+    { damage: 95, burn: 50, cost: 700 }
+  ]},
+  ColdMage: { levels: [
+    { damage: 10, cost: 0 }, { damage: 15, cost: 100 }, { damage: 22, cost: 200 },
+    { damage: 30, cost: 400 }, { damage: 42, cost: 700 }
+  ]},
+  LightningMage: { levels: [
+    { damage: 16, cost: 0 }, { damage: 26, cost: 100 }, { damage: 38, cost: 200 },
+    { damage: 52, cost: 400 }, { damage: 70, cost: 700 }
+  ]},
+  Poisoner: { levels: [
+    { damage: 8, cost: 0 }, { damage: 13, cost: 100 }, { damage: 20, cost: 200 },
+    { damage: 28, cost: 400 }, { damage: 40, cost: 700 }
+  ]}
+  Bombardier: { levels: [
+    { damage: 33, cost: 0 },
+    { damage: 40, cost: 100 },
+    { damage: 48, cost: 200 },
+    { damage: 60, cost: 400 },
+    { damage: 72, cost: 700 }
+  ]}
+};
+
+const unitLevels = {
+  Archer: 1, FireMage: 1, ColdMage: 1, LightningMage: 1, Poisoner: 1, Bombardier: 1
+};
+const enemyUnitLevels = { ...unitLevels };
+
+function shuffleArray(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+/* -------------------- PLAYER DECK RENDER -------------------- */
+function renderDeckHUD() {
+  const deck = document.getElementById('playerDeck');
+  deck.innerHTML = '';
+
+  // fallback: show allUnits in lobby (before deckUnits is filled)
+  const deckToRender = deckUnits.length ? [...deckUnits] : [...allUnits];
+
+  deckToRender.forEach(unit => {
+    const nameKey = unit.name.replace(/\s+/g, '');
+    const curLevel = unitLevels[nameKey] ?? 1;
+    const data = unitUpgradeData[nameKey];
+    const card = document.createElement('div');
+    card.className = 'unit-card';
+    card.dataset.name = unit.name;
+    card.dataset.level = curLevel;
+    card.innerHTML = `
+      <div class="unit-icon">${unit.icon}</div>
+      <div class="unit-cost" id="cost-${nameKey}"></div>
+    `;
+    deck.appendChild(card);
+    updateCardVisual(card, nameKey);
+
+    card.addEventListener('click', () => {
+      const cur = unitLevels[nameKey] ?? 1;
+      if (!data || cur >= data.levels.length) return;
+      const nextCost = data.levels[cur].cost;
+      if (playerMoney < nextCost) return;
+      playerMoney -= nextCost;
+      unitLevels[nameKey] = cur + 1;
+
+      // update placed player units
+      gridSlots.forEach(slot => {
+        if (slot.unit && slot.unit.name.replace(/\s+/g, '') === nameKey) {
+          const newStats = data.levels[cur];
+          slot.unit.damage = newStats.damage;
+          if (slot.unit.name === 'Fire Mage') slot.unit.burn = newStats.burn;
+        }
+      });
+      updateHUD();
+      updateDeckHUDVisuals();
+    });
+  });
+}
+
+/* -------------------- LOBBY SELECTION READER -------------------- */
+function getSelectedDeck() {
+  const slots = document.querySelectorAll('#deckSlots .deck-slot');
+  selectedDeck = [];
+  slots.forEach(slot => {
+    const unitName = slot.dataset.card;
+    if (unitName) {
+      const match = allUnits.find(u => u.name === unitName);
+      if (match) selectedDeck.push({ ...match });
+    }
+  });
+  return selectedDeck;
+}
+
+/* -------------------- UPDATE CARD VISUAL -------------------- */
+function updateCardVisual(card, nameKey) {
+  const costElem = card.querySelector('.unit-cost');
+  const curLevel = unitLevels[nameKey] ?? 1;
+  const data = unitUpgradeData[nameKey]?.levels;
+  if (!data) return;
+
+  if (curLevel >= data.length) {
+    costElem.textContent = 'MAX';
+    costElem.style.color = '#ff3030';
+    costElem.style.textShadow = '0 0 5px #ff5050';
+    card.style.pointerEvents = 'none';
+    card.style.opacity = 0.6;
+  } else {
+    const nextCost = data[curLevel].cost;
+    costElem.textContent = `💸${nextCost}`;
+    if (playerMoney >= nextCost) {
+      costElem.style.color = '#ffd93b';
+      costElem.style.textShadow = '0 0 5px #ffee99';
+      card.style.pointerEvents = 'auto';
+      card.style.opacity = 1;
+    } else {
+      costElem.style.color = '#777';
+      costElem.style.textShadow = 'none';
+      card.style.pointerEvents = 'none';
+      card.style.opacity = 0.6;
+    }
+  }
+}
+
+function updateDeckHUDVisuals() {
+  const deckToRender = deckUnits.length ? deckUnits : allUnits;
+  deckToRender.forEach(unit => {
+    const nameKey = unit.name.replace(/\s+/g, '');
+    const card = document.getElementById(`cost-${nameKey}`)?.parentElement;
+    if (!card) return;
+    updateCardVisual(card, nameKey);
+  });
+}
+
+renderDeckHUD();
+
+/* -------------------- ENEMY DECK -------------------- */
+function renderEnemyDeckHUD() {
+  const deck = document.getElementById('enemyDeck');
+  deck.innerHTML = '';
+
+  enemyDeckUnits.forEach(unit => {
+    const key = unit.name.replace(/\s+/g, '');
+    const lvl = enemyUnitLevels[key] || 1;
+    const data = unitUpgradeData[key]?.levels?.[lvl - 1];
+    const cost = data?.cost || unit.baseCost || 100;
+    const maxLevel = unitUpgradeData[key]?.levels?.length || 5;
+    const displayText = (lvl >= maxLevel) ? 'MAX 🔱' : `💸${cost}`;
+    const card = document.createElement('div');
+    card.className = 'unit-card';
+    card.innerHTML = `
+      <div class="unit-icon">${unit.icon}</div>
+      <div class="unit-cost">${displayText}</div>
+    `;
+    deck.appendChild(card);
+  });
+}
+renderEnemyDeckHUD();
+
+/* -------------------- HUD -------------------- */
+function updateHUD() {
+  playerMoneyHud.textContent = `💸${playerMoney}`;
+  if (enemyMoneyHud) enemyMoneyHud.textContent = `💸${enemyMoney}`;
+  summonBtn.textContent = `Summon 💸${summonCost}`;
+  if (playerMoney < summonCost) summonBtn.classList.add('disabled');
+  else summonBtn.classList.remove('disabled');
+
+  updateDeckHUDVisuals();
+}
+updateHUD();
+
+
+/* -------------------- helper: update slot cursor -------------------- */
+function updateSlotCursor(slot) {
+  if (!slot) return;
+  slot.style.cursor = slot.unit ? 'grab' : 'default';
+}
+gridSlots.forEach(updateSlotCursor);
+enemySlots.forEach(updateSlotCursor);
+
+/* -------------------- SUMMON (PLAYER) -------------------- */
+summonBtn.addEventListener('click', () => {
+  if (playerMoney < summonCost) return;
+
+  const emptySlots = gridSlots.filter(s => !s.unit);
+  if (!emptySlots.length) return;
+
+  const slot = emptySlots[Math.floor(Math.random() * emptySlots.length)];
+  const UnitType = unitTypes[Math.floor(Math.random() * unitTypes.length)];
+  const unitObj = new UnitType();
+  unitObj.tier = 1;
+
+  const key = unitObj.name.replace(/\s+/g, '');
+  if (unitUpgradeData[key]) {
+    const lvl = unitLevels[key];
+    const data = unitUpgradeData[key].levels[lvl - 1];
+    unitObj.damage = data.damage;
+    if (unitObj.name === 'Fire Mage') unitObj.burn = data.burn;
+  }
+
+  const ts = getTierSpeed(unitObj.name, unitObj.tier);
+  if (typeof ts !== 'undefined') unitObj.attackSpeed = ts;
+  renderUnitInSlot(slot, unitObj);
+  playerMoney -= summonCost;
+  summonCost += 10;
+  updateHUD();
+  slot.style.transform = 'scale(0)';
+  slot.style.transition = 'transform 0.28s ease, text-shadow 0.28s ease';
+  requestAnimationFrame(() => {
+    slot.style.transform = 'scale(1.15)';
+    slot.style.textShadow = '0 0 12px rgba(255,255,255,0.6)';
+    setTimeout(() => { slot.style.transform = 'scale(1)'; slot.style.textShadow = ''; }, 180);
+  });
+});
+
+/* -------------------- ENEMY SUMMON -------------------- */
+function enemySummon() {
+  const emptySlots = enemySlots.filter(s => !s.unit);
+  if (!emptySlots.length || enemyMoney < enemySummonCost) return;
+
+  const slot = emptySlots[Math.floor(Math.random() * emptySlots.length)];
+
+  const UnitType = unitTypes[Math.floor(Math.random() * unitTypes.length)];
+
+  const unitObj = new UnitType();
+  unitObj.tier = 1;
+
+  const key = unitObj.name.replace(/\s+/g, '');
+  if (unitUpgradeData[key]) {
+    const lvl = enemyUnitLevels[key];
+    const data = unitUpgradeData[key]?.levels?.[lvl - 1];
+    unitObj.damage = data.damage;
+    if (unitObj.name === 'Fire Mage') unitObj.burn = data.burn;
+  }
+
+  const ts = getTierSpeed(unitObj.name, unitObj.tier);
+  if (typeof ts !== 'undefined') unitObj.attackSpeed = ts;
+  renderUnitInSlot(slot, unitObj);
+  enemyMoney -= enemySummonCost;
+  enemySummonCost += 10;
+}
+
+/* -------------------- MERGE+TIER SYSTEM - RANDOM UNIT FUNCTION -------------------- */
+function getRandomUnit(nextTier) {
+
+  const UnitType = unitTypes[Math.floor(Math.random() * unitTypes.length)];
+
+  const u = new UnitType();
+  u.tier = Math.min(nextTier || 1, MAX_TIER);
+
+  const key = u.name.replace(/\s+/g, '');
+  const lvl = (unitLevels[key] || 1);
+  const data = unitUpgradeData[key]?.levels?.[lvl - 1];
+  if (data) {
+    if (typeof data.damage !== 'undefined') u.damage = data.damage;
+    if (u.name === 'Fire Mage' && typeof data.burn !== 'undefined') u.burn = data.burn;
+  }
+
+  const ts = getTierSpeed(u.name, u.tier);
+  if (typeof ts !== 'undefined') u.attackSpeed = ts;
+  if (typeof u.applyTierModifiers === 'function') u.applyTierModifiers();
+  return u;
+}
+
+/* -------------------- HELPER: find grid slot from element -------------------- */
+function findGridSlotFromPoint(clientX, clientY) {
+  const el = document.elementFromPoint(clientX, clientY);
+  if (!el) return null;
+  let cur = el;
+  while (cur && cur !== document.body) {
+    if (gridSlots.includes(cur)) return cur;
+    cur = cur.parentElement;
+  }
+  return null;
+}
+
+// -------------------- ENEMY AI HELPERS --------------------
+function enemyHasEmptySlots() { return enemySlots.some(s => !s.unit); }
+
+function enemyTryMerge() {
+  for (let tier = 1; tier < MAX_TIER; tier++) {
+    const map = new Map();
+    enemySlots.forEach((slot, idx) => {
+      if (!slot.unit) return;
+      if (slot.unit.tier !== tier) return;
+      const name = slot.unit.name;
+      if (!map.has(name)) map.set(name, []);
+      map.get(name).push(idx);
+    });
+    for (const [name, indices] of map.entries()) {
+      if (indices.length < 2) continue;
+      const aIdx = indices[0], bIdx = indices[1];
+      const slotA = enemySlots[aIdx], slotB = enemySlots[bIdx];
+      if (!slotA.unit || !slotB.unit) continue;
+      if (slotA.unit.name !== slotB.unit.name || slotA.unit.tier !== slotB.unit.tier) continue;
+      if (slotA.unit.tier >= MAX_TIER || slotB.unit.tier >= MAX_TIER) continue;
+      const nextTier = Math.min(slotA.unit.tier + 1, MAX_TIER);
+      const newUnit = getRandomUnit(nextTier);
+      if (!newUnit) continue;
+      newUnit.tier = nextTier;
+      const key = newUnit.name.replace(/\s+/g, '');
+      const lvl = (enemyUnitLevels[key] || 1);
+      const data = unitUpgradeData[key]?.levels?.[lvl - 1];
+      if (data) {
+        if (typeof data.damage !== 'undefined') newUnit.damage = data.damage;
+        if (newUnit.name === 'Fire Mage' && typeof data.burn !== 'undefined') newUnit.burn = data.burn;
+      }
+      const ts = getTierSpeed(newUnit.name, newUnit.tier);
+      if (typeof ts !== 'undefined') newUnit.attackSpeed = ts;
+      if (typeof newUnit.applyTierModifiers === 'function') newUnit.applyTierModifiers();
+      // render new unit into slotB, clear slotA
+      renderUnitInSlot(slotB, newUnit);
+      clearSlotVisual(slotA);
+      return true;
+    }
+  }
+  return false;
+}
+
+// -------------------- ENEMY AI POWER-UP LOGIC --------------------
+function enemyTryPowerUp() {
+  const unitNames = unitTypes.map(UT => (new UT()).name.replace(/\s+/g, ''));
+  const randomUnit = unitNames[Math.floor(Math.random() * unitNames.length)];
+  const currentLevel = enemyUnitLevels[randomUnit] || 1;
+  const maxLevel = (unitUpgradeData[randomUnit]?.levels?.length) || 5;
+  if (currentLevel >= maxLevel) return false;
+
+  const upgradeCost = 100 + (currentLevel - 1) * 75;
+  if (enemyMoney < upgradeCost) return false;
+
+  // Pay and level up
+  enemyMoney -= upgradeCost;
+  enemyUnitLevels[randomUnit] = currentLevel + 1;
+
+  // 🔥 Update all existing enemy units of this type
+  const data = unitUpgradeData[randomUnit].levels[enemyUnitLevels[randomUnit] - 1];
+  enemySlots.forEach(slot => {
+    if (slot.unit && slot.unit.name.replace(/\s+/g, '') === randomUnit) {
+      slot.unit.damage = data.damage;
+      if (slot.unit.name === 'Fire Mage' && typeof data.burn !== 'undefined') {
+        slot.unit.burn = data.burn;
+      }
+    }
+  });
+
+  console.log(`🧠 Enemy upgraded ${randomUnit} to level ${enemyUnitLevels[randomUnit]} (cost: ${upgradeCost})`);
+
+  updateHUD();
+  renderEnemyDeckHUD();
+  return true;
+}
+
+function enemyAI() {
+  if (enemyHasEmptySlots()) { enemySummon(); return; }
+  const merged = enemyTryMerge(); if (merged) return;
+  const powered = enemyTryPowerUp(); if (powered) return;
+}
+
+/* -------------------- DRAG STATE -------------------- */
+let draggedUnit = null;
+let draggedElem = null;
+let draggedSlot = null;
+
+/* -------------------- DRAG START -------------------- */
+function startDrag(slot, e) {
+  if (!slot || !slot.unit) return;
+  e.preventDefault();
+  draggedUnit = slot.unit;
+  draggedSlot = slot;
+  draggedElem = document.createElement('div');
+  draggedElem.textContent = draggedUnit.icon;
+  draggedElem.classList.add('unit', 'dragging');
+  draggedElem.style.position = 'absolute';
+  draggedElem.style.pointerEvents = 'none';
+  draggedElem.style.fontSize = '32px';
+  draggedElem.style.left = `${e.pageX - 16}px`;
+  draggedElem.style.top = `${e.pageY - 16}px`;
+  draggedElem.style.zIndex = 10000;
+  document.body.appendChild(draggedElem);
+}
+
+/* -------------------- DRAG MOVE -------------------- */
+document.addEventListener('mousemove', e => {
+  if (!draggedElem) return;
+  draggedElem.style.left = `${e.pageX - 16}px`;
+  draggedElem.style.top = `${e.pageY - 16}px`;
+
+  gridSlots.forEach(s => s.classList.remove('drag-hover'));
+  const hovered = findGridSlotFromPoint(e.clientX, e.clientY);
+  if (hovered) hovered.classList.add('drag-hover');
+});
+
+window.addEventListener('mouseout', (ev) => {
+  if (!ev.relatedTarget) gridSlots.forEach(s => s.classList.remove('drag-hover'));
+});
+
+// -------------------- DRAG END --------------------
+function endDrag(e) {
+  if (!draggedUnit) return;
+  const dropSlot = findGridSlotFromPoint((e && e.clientX) || 0, (e && e.clientY) || 0);
+  gridSlots.forEach(s => s.classList.remove('drag-hover'));
+  if (dropSlot && dropSlot !== draggedSlot && dropSlot.unit && dropSlot.unit.name === draggedUnit.name && dropSlot.unit.tier === draggedUnit.tier) {
+    if (draggedUnit.tier >= MAX_TIER || dropSlot.unit.tier >= MAX_TIER) {
+      // can't merge max tier, restore
+      if (draggedSlot) renderUnitInSlot(draggedSlot, draggedUnit);
+    } else {
+      const nextTier = Math.min(draggedUnit.tier + 1, MAX_TIER);
+      const newUnit = getRandomUnit(nextTier);
+      if (newUnit) {
+        newUnit.tier = nextTier;
+        // apply global upgrade stats
+        const key = newUnit.name.replace(/\s+/g, '');
+        const lvl = (unitLevels[key] || 1);
+        const data = unitUpgradeData[key]?.levels?.[lvl - 1];
+        if (data) {
+          if (typeof data.damage !== 'undefined') newUnit.damage = data.damage;
+          if (newUnit.name === 'Fire Mage' && typeof data.burn !== 'undefined') newUnit.burn = data.burn;
+        }
+        const ts = getTierSpeed(newUnit.name, newUnit.tier);
+        if (typeof ts !== 'undefined') newUnit.attackSpeed = ts;
+        if (typeof newUnit.applyTierModifiers === 'function') newUnit.applyTierModifiers();
+        renderUnitInSlot(dropSlot, newUnit);
+      }
+      if (draggedSlot) clearSlotVisual(draggedSlot);
+    }
+  } else {
+    // invalid drop -> restore original slot
+    if (draggedSlot) renderUnitInSlot(draggedSlot, draggedUnit);
+  }
+  if (draggedElem) draggedElem.remove();
+  draggedElem = null; draggedUnit = null; draggedSlot = null;
+}
+
+// -------------------- ATTACH EVENTS --------------------
+gridSlots.forEach(slot => {
+  slot.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    startDrag(slot, e);
+    // visually hide original while dragging to avoid duplicate look - keep data model though
+    // we will restore or clear on endDrag
+    // (do not mutate slot.unit here, to keep state consistent)
+  });
+});
+document.addEventListener('mouseup', endDrag);
+
+/* -------------------- ZOMBIES -------------------- */
+const zombies = [];
+const enemyZombies = [];
+let zombieCount = 0;       // total zombies spawned
+let baseHP = 50;          // starting HP
+
+/* -------------------- PATHS (from V2.1) -------------------- */
+const bottomPathCoords = [{x:887,y:1035},{x:887,y:650},{x:1610,y:650},{x:1610,y:1035}];
+const topPathCoords = [{x:887,y:85},{x:887,y:474},{x:1610,y:474},{x:1610,y:85}];
+
+let bottomPathXOffset = 0;
+let topPathXOffset    = 0;
+
+/* -------------------- WAVE SYSTEM -------------------- */
+let waveTimer = 120; // seconds
+let waveInterval = null;
+let wavePhase = "normal"; // "normal" or "boss"
+let lastZombieHP = baseHP;
+let playerBoss = null;
+let enemyBoss = null;
+const bossRewardMultiplier = 10; // boss grants 10x reward
+
+let hpIncrement = 20;      // how much HP increases every N zombies
+let zombiesPerIncrement = 10; // increase after this many zombies
+
+function formatHealth(num){
+  if(num>=1e9) return (num/1e9).toFixed(1).replace(/\.0$/,'')+'B';
+  if(num>=1e6) return (num/1e6).toFixed(1).replace(/\.0$/,'')+'M';
+  if(num>=1e3) return (num/1e3).toFixed(1).replace(/\.0$/,'')+'K';
+  return Math.floor(num);
+}
+
+// ---------- SPAWN ZOMBIES (fixed: spawn at path start) ----------
+function spawnZombie(path='bottom'){
+  const z = document.createElement('div');
+  z.className='zombie';
+
+  // calculate HP based on scaling
+  z.health = baseHP + Math.floor(zombieCount / zombiesPerIncrement) * hpIncrement;
+  z.health += Math.random() * 20; // optional: small random variation
+  zombieCount++; // increment total zombies spawned
+
+  // visible emoji
+  z.textContent = '🧟';
+
+  // small HP label — use the CSS class so styles apply correctly
+  const hp = document.createElement('div');
+  hp.className = 'zombie-hp';
+  hp.textContent = formatHealth(z.health);
+  z.appendChild(hp);
+  z.hpLabel = hp;
+
+  // choose start waypoint and offset
+  const start = (path === 'bottom') ? bottomPathCoords[0] : topPathCoords[0];
+  const xOffset = (path === 'bottom') ? bottomPathXOffset : topPathXOffset;
+
+  // movement properties (important for slow to work)
+  z.x = start.x + (xOffset || 0);
+  z.y = start.y;
+  z.pathIndex = 0;
+  z.speed = 1.2;          // base movement speed (pixels per tick)
+  z.slowMultiplier = 1;   // 1 = normal speed, <1 = slowed
+  z._slowTimeout = null;  // handle for slow timeout
+  z.slowed = false;
+
+  // place element at start coords
+  z.style.position = 'absolute';
+  z.style.left = `${z.x}px`;
+  z.style.top = `${z.y}px`;
+
+  if(path==='bottom'){
+    zombies.push(z);
+  } else {
+    enemyZombies.push(z);
+  }
+
+  game.appendChild(z);
+  z.style.zIndex = 45;
+}
+
+/* -------------------- moveZombies (interp along path) (from V2.1) -------------------- */
+function moveZombiesOnPaths(delta) {
+  // helper to move array of zombies along a path array
+  function moveList(list, pathCoords, offsetX) {
+    for (let i = list.length - 1; i >= 0; i--) {
+      const z = list[i];
+      if (!z || !z.style) continue;
+      // if this is a boss, it still uses path but slower
+      const speed = (z.speed || 1) * (z.slowMultiplier || 1);
+      const idx = Math.min(z.pathIndex || 0, pathCoords.length - 1);
+      const target = pathCoords[idx];
+      if (!target) continue;
+      // linear move toward target
+      const tx = target.x + (offsetX || 0);
+      const ty = target.y;
+      const curX = parseFloat(z.style.left || z.x || 0);
+      const curY = parseFloat(z.style.top || z.y || 0);
+      const dx = tx - curX;
+      const dy = ty - curY;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist <= Math.max(1, speed * delta * 60)) {
+        // reached waypoint — advance
+        z.style.left = tx + 'px';
+        z.style.top = ty + 'px';
+        z.pathIndex = Math.min((z.pathIndex || 0) + 1, pathCoords.length - 1);
+        if (z.pathIndex >= pathCoords.length - 1) {
+          // reached end — damage gate & remove
+          if (list === zombies) {
+            playerGateHealth--;
+            playerGateHud.textContent = '❤️'.repeat(Math.max(0, playerGateHealth));
+            handleZombieDeath(z);
+          } else {
+            enemyGateHealth--;
+            enemyGateHud.textContent = '❤️'.repeat(Math.max(0, enemyGateHealth));
+            handleZombieDeath(z);
+          }
+        }
+      } else {
+        const nx = curX + (dx / dist) * Math.max(1, speed * delta * 60);
+        const ny = curY + (dy / dist) * Math.max(1, speed * delta * 60);
+        z.style.left = nx + 'px';
+        z.style.top = ny + 'px';
+      }
+      // update hp label if present
+      if (z.hpLabel) z.hpLabel.textContent = formatHealth(z.health);
+    }
+  }
+
+  // move bottom (player side) zombies
+  moveList(zombies, bottomPathCoords, bottomPathXOffset);
+  // move top (enemy side) zombies
+  moveList(enemyZombies, topPathCoords, topPathXOffset);
+}
+
+/* -------------------- WAVE / BOSS LOGIC -------------------- */
+function checkBossesDefeated() {
+  if (wavePhase !== "boss") return;
+  const playerDead = !playerBoss || !document.body.contains(playerBoss);
+  const enemyDead = !enemyBoss || !document.body.contains(enemyBoss);
+  if (playerDead && enemyDead) {
+    // both bosses dead -> restart normal waves
+    startWaveTimer();
+  }
+}
+
+function startWaveTimer() {
+  wavePhase = "normal";
+  waveTimer = 120;
+  const waveHud = document.getElementById("waveTimerHud");
+
+  if (waveInterval) clearInterval(waveInterval);
+  waveInterval = setInterval(() => {
+    waveTimer--;
+    if (waveHud) {
+      const timerText = waveHud.querySelector('.timer-text');
+      if (timerText) timerText.textContent = `Wave: ${waveTimer}s`;
+    }
+
+    if (waveTimer <= 0) {
+      clearInterval(waveInterval);
+      startBossPhase();
+    }
+  }, 1000);
+}
+
+function startBossPhase() {
+  wavePhase = "boss";
+
+  // compute totals of remaining HP on each side
+  const totalPlayerHP = zombies.reduce((sum, z) => sum + (z.health || 0), 0);
+  const totalEnemyHP = enemyZombies.reduce((sum, z) => sum + (z.health || 0), 0);
+
+  // store last known zombie HP scaling (so boss HP uses existing scaling)
+  lastZombieHP = baseHP + Math.floor(zombieCount / zombiesPerIncrement) * hpIncrement;
+
+  // remove all regular zombies from the field (their HP goes into the boss)
+  zombies.forEach(z => { if (z.parentElement) z.remove(); });
+  enemyZombies.forEach(z => { if (z.parentElement) z.remove(); });
+  zombies.length = 0;
+  enemyZombies.length = 0;
+
+  // calculate boss HP = 10x lastZombieHP + sum of HP that were present
+  const playerBossHP = lastZombieHP * 10 + totalPlayerHP;
+  const enemyBossHP = lastZombieHP * 10 + totalEnemyHP;
+
+  spawnBoss("bottom", playerBossHP);
+  spawnBoss("top", enemyBossHP);
+}
+
+function spawnBoss(path, hpValue) {
+  const boss = document.createElement("div");
+  boss.className = "zombie boss";
+  boss.textContent = "👹";
+  boss.style.fontSize = "48px"; // bigger emoji
+  boss.health = hpValue;
+
+  // create boss HP label
+  const hpLabel = document.createElement('div');
+  hpLabel.className = 'zombie-hp boss-hp';
+  hpLabel.textContent = formatHealth(hpValue);
+  boss.appendChild(hpLabel);
+  boss.hpLabel = hpLabel;
+
+  boss.speed = 1.0; // slightly slower
+  boss.slowMultiplier = 1;
+  boss.slowed = false;
+  boss._slowTimeout = null;
+
+  // spawn at start of chosen path
+  const start = (path === "bottom") ? bottomPathCoords[0] : topPathCoords[0];
+  boss.x = start.x;
+  boss.y = start.y;
+  boss.pathIndex = 0;
+
+  boss.style.position = 'absolute';
+  boss.style.left = `${boss.x}px`;
+  boss.style.top = `${boss.y}px`;
+
+  // register boss on correct side
+  if (path === "bottom") {
+    playerBoss = boss;
+    zombies.push(boss);
+  } else {
+    enemyBoss = boss;
+    enemyZombies.push(boss);
+  }
+
+  game.appendChild(boss);
+  boss.style.zIndex = 50; // above walls (walls = 40)
+
+  /* dramatic spawn sequence */
+  boss.classList.add('spawn');
+
+  /* light screen shake */
+  game.animate([
+    { transform: 'translate(0,0)' },
+    { transform: 'translate(6px,-6px)' },
+    { transform: 'translate(-6px,6px)' },
+    { transform: 'translate(0,0)' }
+  ], { duration: 400, easing: 'ease-in-out' });
+
+  /* optional sound effect */
+  // bossSpawnSound.play();
+
+  /* remove 'spawn' after animation if you ever respawn another boss */
+  setTimeout(() => boss.classList.remove('spawn'), 1200);
+}
+
+/* -------------------- CENTRALIZED ZOMBIE DEATH HANDLER -------------------- */
+function handleZombieDeath(target) {
+  if (!target) return;
+
+  const isBoss = target.classList && target.classList.contains('boss');
+
+  // remove from player side list if present
+  const pIdx = zombies.indexOf(target);
+  if (pIdx !== -1) {
+    zombies.splice(pIdx, 1);
+    if (isBoss) playerMoney += 10 * bossRewardMultiplier;
+    else playerMoney += 10;
+    updateHUD();
+  }
+
+  // remove from enemy side list if present
+  const eIdx = enemyZombies.indexOf(target);
+  if (eIdx !== -1) {
+    enemyZombies.splice(eIdx, 1);
+    if (isBoss) enemyMoney += 10 * bossRewardMultiplier;
+    else enemyMoney += 10;
+    updateHUD();
+  }
+
+  // clear boss references if needed
+  if (playerBoss === target) playerBoss = null;
+  if (enemyBoss === target) enemyBoss = null;
+
+  // cleanup any slow timers attached to the target
+  if (target._slowTimeout) {
+    clearTimeout(target._slowTimeout);
+    target._slowTimeout = null;
+  }
+
+  // remove poison marker so intervals can clear
+  if (target.classList && target.classList.contains('poisoned')) {
+    target.classList.remove('poisoned');
+  }
+
+  // finally remove DOM node (if not already)
+  if (target.parentElement) target.remove();
+
+  // check boss-phase finish (if we were in boss phase)
+  checkBossesDefeated();
+}
+
+/* -------------------- PROJECTILES -------------------- */
+const projectiles=[];
+
+class Projectile{
+  constructor(x,y,target,damage,emoji='⚡'){
+    this.target=target; this.damage=damage;
+    this.el=document.createElement('div');
+    this.el.textContent=emoji;
+    this.el.style.position='absolute';
+    this.el.style.fontSize='24px';
+    this.el.style.left=x+'px'; this.el.style.top=y+'px';
+    this.el.style.transform='translate(-50%,-50%)';
+    this.el.style.pointerEvents='none';
+    this.el.style.zIndex=20;
+    game.appendChild(this.el);
+    projectiles.push(this);
+
+    // instant animation (0.08s) to target
+    const targetX=parseFloat(target.style.left)+16;
+    const targetY=parseFloat(target.style.top)+16;
+    this.el.style.transition='all 0.08s linear';
+    requestAnimationFrame(()=>{
+      this.el.style.left=targetX+'px';
+      this.el.style.top=targetY+'px';
+    });
+    setTimeout(()=>this.hit(),80);
+  }
+
+  move(){}
+
+hit(){
+  if (!this.target) {
+    this.el.remove();
+    projectiles.splice(projectiles.indexOf(this),1);
+    return;
+  }
+
+  this.target.health -= this.damage;
+
+  // floating damage text
+  const dmgText = document.createElement("div");
+  dmgText.className = "damage-text";
+  dmgText.textContent = `-${Math.floor(this.damage)}`;
+  dmgText.style.left = this.target.style.left;
+  dmgText.style.top = this.target.style.top;
+  game.appendChild(dmgText);
+  setTimeout(() => dmgText.remove(), 800);
+
+  if (this.target.hpLabel) this.target.hpLabel.textContent = formatHealth(this.target.health);
+
+  if (this.target.health <= 0) {
+    handleZombieDeath(this.target);
+  }
+
+  this.el.remove();
+  const idx = projectiles.indexOf(this);
+  if (idx !== -1) projectiles.splice(idx, 1);
+  }
+}
+
+/* -------------------- ICE PROJECTILE (SLOW EFFECT) -------------------- */
+class IceProjectile {
+  constructor(x, y, target, damage) {
+    this.target = target;
+    this.damage = damage;
+    this.el = document.createElement("div");
+    this.el.textContent = "❄️";
+    this.el.style.position = "absolute";
+    this.el.style.fontSize = "24px";
+    this.el.style.left = x + "px";
+    this.el.style.top = y + "px";
+    this.el.style.transform = "translate(-50%,-50%)";
+    this.el.style.pointerEvents = "none";
+    this.el.style.zIndex = 20;
+    game.appendChild(this.el);
+
+    const targetX = parseFloat(target.style.left) + 16;
+    const targetY = parseFloat(target.style.top) + 16;
+    this.el.style.transition = "all 0.12s linear";
+    requestAnimationFrame(() => {
+      this.el.style.left = targetX + "px";
+      this.el.style.top = targetY + "px";
+    });
+
+    setTimeout(() => this.hit(), 120);
+  }
+
+hit() {
+  if (!this.target) { this.el.remove(); return; }
+
+  // apply damage
+  this.target.health -= this.damage;
+
+  // floating damage text
+  const dmgText = document.createElement("div");
+  dmgText.className = "damage-text";
+  dmgText.textContent = `-${Math.floor(this.damage)}`;
+  dmgText.style.left = this.target.style.left;
+  dmgText.style.top = this.target.style.top;
+  game.appendChild(dmgText);
+  setTimeout(() => dmgText.remove(), 800);
+
+  if (this.target.hpLabel) this.target.hpLabel.textContent = formatHealth(this.target.health);
+
+  // clear existing slow timeout (so hits refresh)
+  if (this.target._slowTimeout) {
+    clearTimeout(this.target._slowTimeout);
+    this.target._slowTimeout = null;
+  }
+
+  // apply slow (non-stacking): set multiplier to 0.5 (50% speed)
+  this.target.slowMultiplier = 0.5;
+  this.target.slowed = true;
+
+  // visual ice label at feet
+  const slowLabel = document.createElement("div");
+  slowLabel.className = "ice-effect";
+  slowLabel.textContent = "🧊";
+  slowLabel.style.position = "absolute";
+  slowLabel.style.bottom = "0";
+  slowLabel.style.left = "50%";
+  slowLabel.style.transform = "translateX(-50%)";
+  this.target.appendChild(slowLabel);
+
+  // schedule slow removal after 2.5s (refreshable)
+  this.target._slowTimeout = setTimeout(() => {
+    if (this.target && this.target.parentElement) {
+      this.target.slowMultiplier = 1;
+      this.target.slowed = false;
+      if (slowLabel && slowLabel.parentElement) slowLabel.remove();
+    }
+    this.target._slowTimeout = null;
+  }, 2500);
+
+  // if dies from this hit
+  if (this.target.health <= 0) {
+    // make sure any scheduled slow cleanup is cleared
+    if (this.target._slowTimeout) { clearTimeout(this.target._slowTimeout); this.target._slowTimeout = null; }
+    handleZombieDeath(this.target);
+  }
+
+  // remove projectile visual
+  this.el.remove();
+  }
+}
+
+/* -------------------- POISON PROJECTILE (DAMAGE OVER TIME EFFECT) -------------------- */
+class PoisonProjectile {
+  constructor(x, y, target, damage, sourceUnit) {
+    this.target = target;
+    this.damage = damage;
+    this.sourceUnit = sourceUnit;
+    this.el = document.createElement("div");
+    this.el.textContent = "🧩";
+    this.el.style.position = "absolute";
+    this.el.style.fontSize = "24px";
+    this.el.style.left = x + "px";
+    this.el.style.top = y + "px";
+    this.el.style.transform = "translate(-50%,-50%)";
+    this.el.style.pointerEvents = "none";
+    this.el.style.zIndex = 20;
+    game.appendChild(this.el);
+
+    const targetX = parseFloat(target.style.left) + 16;
+    const targetY = parseFloat(target.style.top) + 16;
+    this.el.style.transition = "all 0.12s linear";
+    requestAnimationFrame(() => {
+      this.el.style.left = targetX + "px";
+      this.el.style.top = targetY + "px";
+    });
+
+    setTimeout(() => this.hit(), 120);
+  }
+
+  hit() {
+    // initial hit damage
+    this.applyDamage(this.damage);
+
+    // floating damage text
+    const dmgText = document.createElement("div");
+    dmgText.className = "damage-text";
+    dmgText.textContent = `-${Math.floor(this.damage)}`;
+    dmgText.style.left = this.target.style.left;
+    dmgText.style.top = this.target.style.top;
+    game.appendChild(dmgText);
+    setTimeout(() => dmgText.remove(), 800);
+
+    // apply poison only once
+    if (!this.target.classList.contains("poisoned")) {
+      this.target.classList.add("poisoned");
+
+      const poisonIcon = document.createElement("div");
+      poisonIcon.className = "poison-effect";
+      poisonIcon.textContent = "☣️";
+      poisonIcon.style.position = "absolute";
+      poisonIcon.style.top = "-20px";
+      poisonIcon.style.left = "50%";
+      poisonIcon.style.transform = "translateX(-50%)";
+      poisonIcon.style.animation = "poisonGlow 0.5s infinite alternate";
+      this.target.appendChild(poisonIcon);
+
+      const poisonInterval = setInterval(() => {
+        if (!document.body.contains(this.target)) {
+          clearInterval(poisonInterval);
+          poisonIcon.remove();
+          return;
+        }
+
+        // sanity check
+        const tickDamage = (this.sourceUnit?.damage ?? 5) * 0.2;
+        if (tickDamage > 0 && this.target.health > 0) {
+          this.applyDamage(tickDamage);
+        }
+      }, 800);
+
+      // clean up on remove
+      this.target.addEventListener("remove", () => {
+        clearInterval(poisonInterval);
+        poisonIcon.remove();
+      });
+    }
+
+    this.el.remove();
+  }
+
+applyDamage(amount) {
+  if (!this.target || this.target.health <= 0) return;
+
+  this.target.health -= amount;
+  if (this.target.health <= 0) {
+    this.target.health = 0;
+    handleZombieDeath(this.target);
+  }
+
+  if (this.target.hpLabel) this.target.hpLabel.textContent = formatHealth(this.target.health);
+  }
+}
+
+// -------------------- FIRE PROJECTILE (BURST EFFECT) --------------------
+class FireProjectile {
+  constructor(x, y, target, damage) {
+    this.target = target;
+    this.damage = damage;
+    this.el = document.createElement("div");
+    this.el.textContent = "💥";
+    this.el.style.position = "absolute";
+    this.el.style.fontSize = "24px";
+    this.el.style.left = x + "px";
+    this.el.style.top = y + "px";
+    this.el.style.transform = "translate(-50%,-50%)";
+    this.el.style.pointerEvents = "none";
+    this.el.style.zIndex = 20;
+    game.appendChild(this.el);
+
+    const targetX = parseFloat(target.style.left) + 16;
+    const targetY = parseFloat(target.style.top) + 16;
+    this.el.style.transition = "all 0.12s linear";
+    requestAnimationFrame(() => {
+      this.el.style.left = targetX + "px";
+      this.el.style.top = targetY + "px";
+    });
+
+    setTimeout(() => this.hit(), 120);
+  }
+
+hit() {
+  if (!this.target) { this.el.remove(); return; }
+
+  // base damage
+  this.target.health -= this.damage;
+
+  // floating damage text
+  const dmgText = document.createElement("div");
+  dmgText.className = "damage-text";
+  dmgText.textContent = `-${Math.floor(this.damage)}`;
+  dmgText.style.left = this.target.style.left;
+  dmgText.style.top = this.target.style.top;
+  game.appendChild(dmgText);
+  setTimeout(() => dmgText.remove(), 800);
+
+  if (this.target.hpLabel) this.target.hpLabel.textContent = formatHealth(this.target.health);
+
+  // fire burst visual
+  const fire = document.createElement("div");
+  fire.className = "fire-effect";
+  fire.textContent = "🔥";
+  fire.style.position = "absolute";
+  fire.style.top = "-8px";
+  fire.style.left = "50%";
+  fire.style.transform = "translateX(-50%) scale(1.4)";
+  fire.style.animation = "fireBurst 1.6s ease-out";
+  fire.style.pointerEvents = "none";
+  this.target.appendChild(fire);
+
+  // extra fire damage based on Fire Mage level if source info present
+  let extraDamage = 10;
+  try {
+    if (this.sourceUnit && this.sourceUnit.name === 'Fire Mage') {
+      const key = 'FireMage';
+      const lvl = unitLevels[key];
+      if (unitUpgradeData[key] && unitUpgradeData[key].levels && unitUpgradeData[key].levels[lvl - 1]) {
+        extraDamage = unitUpgradeData[key].levels[lvl - 1].burn || extraDamage;
+      }
+    }
+  } catch (e) { /* ignore */ }
+
+  this.target.health -= extraDamage;
+  if (this.target.hpLabel) this.target.hpLabel.textContent = formatHealth(this.target.health);
+
+  // cleanup visual
+  setTimeout(() => fire.remove(), 600);
+
+  if (this.target.health <= 0) {
+    handleZombieDeath(this.target);
+  }
+
+  this.el.remove();
+  }
+}
+
+// -------------------- BOMB PROJECTILE (stun chance) --------------------
+class BombProjectile {
+  constructor(x, y, target, damage, sourceUnit) {
+    this.target = target;
+    this.damage = damage;
+    this.sourceUnit = sourceUnit;
+    this.el = document.createElement("div");
+    this.el.textContent = "💣";
+    this.el.style.position = "absolute";
+    this.el.style.fontSize = "24px";
+    this.el.style.left = x + "px";
+    this.el.style.top = y + "px";
+    this.el.style.transform = "translate(-50%,-50%)";
+    this.el.style.pointerEvents = "none";
+    this.el.style.zIndex = 20;
+    game.appendChild(this.el);
+
+    const targetX = parseFloat(target.style.left) + 16;
+    const targetY = parseFloat(target.style.top) + 16;
+    this.el.style.transition = "all 0.12s linear";
+    requestAnimationFrame(() => {
+      this.el.style.left = targetX + "px";
+      this.el.style.top = targetY + "px";
+    });
+
+    setTimeout(() => this.hit(), 120);
+  }
+
+  hit() {
+    if (!this.target) { this.el.remove(); return; }
+
+    // apply damage
+    this.target.health -= this.damage;
+
+    // floating damage text
+    const dmgText = document.createElement("div");
+    dmgText.className = "damage-text";
+    dmgText.textContent = `-${Math.floor(this.damage)}`;
+    dmgText.style.left = this.target.style.left;
+    dmgText.style.top = this.target.style.top;
+    game.appendChild(dmgText);
+    setTimeout(() => dmgText.remove(), 800);
+
+    if (this.target.hpLabel) this.target.hpLabel.textContent = formatHealth(this.target.health);
+
+    // attempt stun
+    try {
+      const src = this.sourceUnit || {};
+      const chance = (typeof src.stunChance === 'number') ? src.stunChance : 0.04;
+      if (!this.target.stunned && Math.random() < chance) {
+        this.target.stunned = true;
+        // clear existing stun timer if any
+        if (this.target._stunTimeout) { clearTimeout(this.target._stunTimeout); this.target._stunTimeout = null; }
+        this.target._stunTimeout = setTimeout(() => {
+          if (this.target) this.target.stunned = false;
+          this.target._stunTimeout = null;
+        }, (src.stunDuration || 3.0) * 1000);
+
+        // decay source stun chance for subsequent stuns
+        if (typeof src.stunChance === 'number' && typeof src.stunDecay === 'number') {
+          src.stunChance = Math.max(0, src.stunChance * src.stunDecay);
+        }
+
+        // simple visual for stun
+        const stunMark = document.createElement("div");
+        stunMark.textContent = "💫";
+        stunMark.style.position = "absolute";
+        stunMark.style.top = "-24px";
+        stunMark.style.left = "50%";
+        stunMark.style.transform = "translateX(-50%)";
+        stunMark.style.pointerEvents = "none";
+        this.target.appendChild(stunMark);
+        setTimeout(() => { if (stunMark && stunMark.parentElement) stunMark.remove(); }, (this.sourceUnit?.stunDuration || 3.0) * 1000);
+      }
+    } catch (e) { /* ignore */ }
+
+    if (this.target.health <= 0) {
+      handleZombieDeath(this.target);
+    }
+
+    // cleanup visual
+    this.el.remove();
+  }
+}
+
+// -------------------- LIGHTNING BOLT (CHAIN EFFECT) --------------------
+class LightningBolt {
+  constructor(x, y, target, damage, nextTargets = []) {
+    this.target = target;
+    this.damage = damage;
+    this.nextTargets = nextTargets; // for chaining visuals
+    this.createMainBolt(x, y);
+    setTimeout(() => this.strike(), 80);
+  }
+
+  createMainBolt(x, y) {
+    const tx = parseFloat(this.target.style.left) + 20;
+    const ty = parseFloat(this.target.style.top) + 20;
+
+    this.el = document.createElement("div");
+    this.el.style.position = "absolute";
+    this.el.style.left = "0";
+    this.el.style.top = "0";
+    this.el.style.width = "100%";
+    this.el.style.height = "100%";
+    this.el.style.pointerEvents = "none";
+    this.el.style.zIndex = 30;
+    this.el.innerHTML = `
+      <svg style="position:absolute;width:100%;height:100%;">
+        <defs>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3.5" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+            <feColorMatrix type="matrix"
+                values="1 0 0 0 0
+                        1 1 0 0 0
+                        0.2 0 0 0 0
+                        0 0 0 1 0"/>
+          </filter>
+        </defs>
+        <polyline points="${x},${y} ${tx},${ty}"
+          stroke="#ffea00"
+          stroke-width="3"
+          stroke-linecap="round"
+          filter="url(#glow)"
+          fill="none"/>
+      </svg>`;
+    game.appendChild(this.el);
+  }
+
+strike() {
+  // apply damage
+  this.target.health -= this.damage;
+
+  // floating damage text
+  const dmgText = document.createElement("div");
+  dmgText.className = "damage-text";
+  dmgText.textContent = `-${Math.floor(this.damage)}`;
+  dmgText.style.left = this.target.style.left;
+  dmgText.style.top = this.target.style.top;
+  game.appendChild(dmgText);
+  setTimeout(() => dmgText.remove(), 800);
+
+  if (this.target.hpLabel) this.target.hpLabel.textContent = formatHealth(this.target.health);
+
+  // Flash target
+  this.target.style.filter = "brightness(2)";
+  setTimeout(() => (this.target.style.filter = ""), 100);
+
+  // If zombie dies
+  if (this.target.health <= 0) {
+    handleZombieDeath(this.target);
+  }
+
+  // Chain effect to next targets
+  if (this.nextTargets && this.nextTargets.length > 0) {
+    let fromX = parseFloat(this.target.style.left) + 20;
+    let fromY = parseFloat(this.target.style.top) + 20;
+    let dmgPerc = [0.75, 0.5];
+    this.nextTargets.forEach((t, i) => {
+      if (!t) return;
+      setTimeout(() => {
+        new LightningArc(fromX, fromY, t, this.damage * dmgPerc[i]);
+        fromX = parseFloat(t.style.left) + 20;
+        fromY = parseFloat(t.style.top) + 20;
+      }, 100 * (i + 1));
+    });
+  }
+
+  // Remove main bolt
+  setTimeout(() => this.el.remove(), 120);
+  }
+}
+
+// -------------------- LIGHTNING ARC (CHAIN BETWEEN TARGETS) --------------------
+class LightningArc {
+  constructor(x, y, target, damage) {
+    this.target = target;
+    this.damage = damage;
+    this.createArc(x, y);
+    setTimeout(() => this.strike(), 100);
+  }
+
+  createArc(x, y) {
+    const tx = parseFloat(this.target.style.left) + 20;
+    const ty = parseFloat(this.target.style.top) + 20;
+
+    this.el = document.createElement("div");
+    this.el.style.position = "absolute";
+    this.el.style.left = "0";
+    this.el.style.top = "0";
+    this.el.style.width = "100%";
+    this.el.style.height = "100%";
+    this.el.style.pointerEvents = "none";
+    this.el.style.zIndex = 29;
+    this.el.innerHTML = `
+      <svg style="position:absolute;width:100%;height:100%;">
+        <polyline points="${x},${y} ${tx},${ty}"
+          stroke="#ffd700"
+          stroke-width="2"
+          stroke-dasharray="4"
+          stroke-linecap="round"
+          filter="url(#glow)"
+          fill="none"/>
+      </svg>`;
+    game.appendChild(this.el);
+  }
+
+strike() {
+  // apply damage
+  this.target.health -= this.damage;
+
+  const dmgText = document.createElement("div");
+  dmgText.className = "damage-text";
+  dmgText.textContent = `-${Math.floor(this.damage)}`;
+  dmgText.style.left = this.target.style.left;
+  dmgText.style.top = this.target.style.top;
+  game.appendChild(dmgText);
+  setTimeout(() => dmgText.remove(), 800);
+
+  if (this.target.hpLabel) this.target.hpLabel.textContent = formatHealth(this.target.health);
+
+  this.target.style.filter = "brightness(1.7)";
+  setTimeout(() => (this.target.style.filter = ""), 100);
+
+  if (this.target.health <= 0) {
+    handleZombieDeath(this.target);
+  }
+
+  setTimeout(() => this.el.remove(), 150);
+  }
+}
+
+// -------------------- UNITS ATTACK LOGIC --------------------
+function unitsAttackZombies(slots, zlist) {
+  slots.forEach(slot => {
+    const unit = slot.unit;
+    if (!unit || unit.cooldown) return;
+    if (zlist.length === 0) return;
+
+    let targets = [zlist[0]];
+    if (unit.name === "Lightning Mage") {
+      // find up to 3 closest zombies
+      const sorted = [...zlist].sort((a, b) => {
+        const ax = parseFloat(a.style.left), ay = parseFloat(a.style.top);
+        const bx = parseFloat(b.style.left), by = parseFloat(b.style.top);
+        const distA = Math.hypot(ax - 1400, ay - 800);
+        const distB = Math.hypot(bx - 1400, by - 800);
+        return distA - distB;
+      });
+      targets = sorted.slice(0, 3);
+    }
+
+    // pick projectile emoji
+    let emoji = "⚡";
+    if (unit.name === "Archer") emoji = "➶";
+    else if (unit.name === "Fire Mage") emoji = "💥";
+    else if (unit.name === "Cold Mage") emoji = "❄️";
+    else if (unit.name === "Poisoner") emoji = "🧩";
+
+    const rect = slot.getBoundingClientRect();
+    const x = rect.left + slot.offsetWidth / 2;
+    const y = rect.top + slot.offsetHeight / 2;
+
+    // ---------------- projectile logic per unit ----------------
+    if (unit.name === "Cold Mage") {
+      new IceProjectile(x, y, targets[0], unit.damage);
+    } 
+    else if (unit.name === "Poisoner") {
+      new PoisonProjectile(x, y, targets[0], unit.damage);
+    } 
+    else if (unit.name === "Bombardier") {
+      new BombProjectile(x, y, targets[0], unit.damage, unit);
+    } 
+    else if (unit.name !== "Lightning Mage") {
+    new Projectile(x, y, targets[0], unit.damage, emoji);
+    } 
+    else {
+      // ⚡ LIGHTNING CHAIN ⚡
+      if (targets.length > 0) {
+        const first = targets[0];
+        const chain = targets.slice(1); // next 2
+        new LightningBolt(x, y, first, unit.damage, chain);
+      }
+    }
+
+    // cooldown handling
+    unit.cooldown = true;
+    setTimeout(() => (unit.cooldown = false), unit.attackSpeed * 1000);
+  });
+}
+
+// -------------------- ZOMBIES DAMAGE SHOWS --------------------
+function showDamage(x, y, amount) {
+  const dmg = document.createElement("div");
+  dmg.className = "damage-text";
+  dmg.style.left = x + "px";
+  dmg.style.top = y + "px";
+  dmg.textContent = `-${amount}`;
+  document.body.appendChild(dmg);
+  setTimeout(() => dmg.remove(), 800);
+}
+
+// -------------------- MOVE ZOMBIES --------------------
+function moveZombies(pathCoords, zlist, isEnemy = false) {
+  // iterate copy because array may be mutated during iteration
+  for (let i = zlist.length - 1; i >= 0; i--) {
+    const z = zlist[i];
+
+    // skip movement if stunned
+    if (z.stunned) {
+      // still update HP label so the UI doesn't freeze-looking while stunned
+      if (z.hpLabel) z.hpLabel.textContent = formatHealth(z.health);
+      continue;
+    }
+
+    const next = pathCoords[z.pathIndex + 1];
+    if (!next) {
+      // reached the gate
+      const isBoss = z.classList && z.classList.contains('boss');
+
+      if (zombies.indexOf(z) !== -1) { // player-side path
+        if (isBoss) {
+          playerGateHealth = Math.max(0, playerGateHealth - 2);
+        } else {
+          playerGateHealth = Math.max(0, playerGateHealth - 1);
+        }
+        updateGateHUD();
+        checkGameOver();
+
+        // remove z safely
+        if (z._slowTimeout) { clearTimeout(z._slowTimeout); z._slowTimeout = null; }
+        if (z.parentElement) z.remove();
+        if (playerBoss === z) playerBoss = null;
+        const idx = zombies.indexOf(z);
+        if (idx !== -1) zombies.splice(idx, 1);
+
+      } else if (enemyZombies.indexOf(z) !== -1) { // enemy-side path
+        if (isBoss) {
+          enemyGateHealth = Math.max(0, enemyGateHealth - 2);
+        } else {
+          enemyGateHealth = Math.max(0, enemyGateHealth - 1);
+        }
+        updateGateHUD();
+        checkGameOver();
+
+        if (z._slowTimeout) { clearTimeout(z._slowTimeout); z._slowTimeout = null; }
+        if (z.parentElement) z.remove();
+        if (enemyBoss === z) enemyBoss = null;
+        const idx2 = enemyZombies.indexOf(z);
+        if (idx2 !== -1) enemyZombies.splice(idx2, 1);
+      } else {
+        // fallback
+        if (z._slowTimeout) { clearTimeout(z._slowTimeout); z._slowTimeout = null; }
+        if (z.parentElement) z.remove();
+      }
+
+      // check boss-phase finish (in case boss died by reaching gate)
+      checkBossesDefeated();
+      continue;
+    }
+
+    // initialize x/y if not set
+    if (typeof z.x !== 'number') { z.x = parseFloat(z.style.left) || 0; z.y = parseFloat(z.style.top) || 0; }
+
+    const dx = next.x - z.x;
+    const dy = next.y - z.y;
+    const dist = Math.hypot(dx, dy);
+
+    const baseSpeed = (typeof z.speed === 'number') ? z.speed : 1.2;
+    const slowMul = (typeof z.slowMultiplier === 'number') ? z.slowMultiplier : 1;
+    const actualSpeed = baseSpeed * slowMul;
+
+    if (dist <= actualSpeed) {
+      z.x = next.x;
+      z.y = next.y;
+      z.pathIndex++;
+    } else {
+      z.x += (dx / dist) * actualSpeed;
+      z.y += (dy / dist) * actualSpeed;
+    }
+
+    z.style.left = `${z.x}px`;
+    z.style.top  = `${z.y}px`;
+
+    if (z.hpLabel) z.hpLabel.textContent = formatHealth(z.health);
+  }
+}
+
+function updateGateHUD(){
+  playerGateHud.textContent = '❤️'.repeat(playerGateHealth);
+  enemyGateHud.textContent = '❤️'.repeat(enemyGateHealth);
+}
+
+function checkGameOver(){
+  if(playerGateHealth <= 0){
+    endGame(false);
+  } else if(enemyGateHealth <= 0){
+    endGame(true);
+  }
+}
+
+function endGame(playerWon){
+stopGameLoops();
+
+  // show HUD
+  const overlay = document.createElement('div');
+  overlay.style.position='absolute';
+  overlay.style.top='0'; overlay.style.left='0';
+  overlay.style.width='100%'; overlay.style.height='100%';
+  overlay.style.background='rgba(0,0,0,0.8)';
+  overlay.style.display='flex';
+  overlay.style.flexDirection='column';
+  overlay.style.alignItems='center';
+  overlay.style.justifyContent='center';
+  overlay.style.fontSize='48px';
+  overlay.style.color='#fff';
+  overlay.style.zIndex=50;
+  overlay.innerHTML = (playerWon ? 'YOU WON 🎉' : 'YOU LOSE 😵') + '<br><button id="restartBtn" style="font-size:32px; margin-top:30px; padding:10px 20px;">Restart</button>';
+  game.appendChild(overlay);
+
+  document.getElementById('restartBtn').addEventListener('click',()=>location.reload());
+}
+
+// -------------------- BACKGROUND + PATHS (CONNECTED LOOK) --------------------
+const canvas = document.getElementById('backgroundCanvas');
+const ctx = canvas.getContext('2d');
+
+let MAP_W = window.innerWidth;
+let MAP_H = window.innerHeight;
+canvas.width = MAP_W;
+canvas.height = MAP_H;
+
+const state = { cam: { x: 0, y: 0 } };
+let last = performance.now();
+
+let grassBlades = [];
+let flowers = [];
+let lights = [];
+
+// PATH COORDINATES
+const bottomPath = [
+  { x: 887, y: 1035 },
+  { x: 887, y: 650 },
+  { x: 1610, y: 650 },
+  { x: 1610, y: 1035 }
+];
+const topPath = [
+  { x: 887, y: 85 },
+  { x: 887, y: 474 },
+  { x: 1610, y: 474 },
+  { x: 1610, y: 85 }
+];
+
+// --- Draw dirt path (softly carved into grass) ---
+function drawDirtPath(points) {
+  // gradient for slight ground depth
+  const gradient = ctx.createLinearGradient(points[0].x, points[0].y, points[2].x, points[2].y);
+  gradient.addColorStop(0, '#b78b4a');
+  gradient.addColorStop(0.5, '#a1753f');
+  gradient.addColorStop(1, '#8c6331');
+
+  ctx.strokeStyle = gradient;
+  ctx.lineWidth = 90;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // soft shadow for sunken look
+  ctx.shadowColor = 'rgba(0,0,0,0.25)';
+  ctx.shadowBlur = 10;
+
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+  ctx.stroke();
+
+  ctx.shadowBlur = 0;
+
+  // darken grass edges to blend
+  ctx.strokeStyle = 'rgba(40,100,40,0.3)';
+  ctx.lineWidth = 100;
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.stroke();
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+// --- Generate background visuals ---
+function initVisuals() {
+  grassBlades = [];
+  const bladeCount = 2000;
+  for (let i = 0; i < bladeCount; i++) {
+    grassBlades.push({
+      x: Math.random() * MAP_W,
+      y: Math.random() * MAP_H,
+      height: 6 + Math.random() * 12,
+      phase: Math.random() * Math.PI * 2,
+      swayAmplitude: 2 + Math.random() * 2,
+      swaySpeed: 1 + Math.random() * 1.5,
+      color: `rgba(76,175,80,${0.5 + Math.random() * 0.5})`
+    });
+  }
+
+  flowers = [];
+  const flowerEmojis = ['🌸', '🌼', '🌺', '🌻', '💐'];
+  for (let i = 0; i < 100; i++) {
+    flowers.push({
+      x: Math.random() * MAP_W,
+      y: Math.random() * MAP_H,
+      emoji: flowerEmojis[Math.floor(Math.random() * flowerEmojis.length)],
+      size: 14 + Math.random() * 12,
+      phase: Math.random() * Math.PI * 2,
+      swaySpeed: 0.5 + Math.random() * 0.5,
+      swayAmplitude: 2 + Math.random() * 1.5
+    });
+  }
+
+  lights = [];
+  const lightColors = [
+    'rgba(200,0,255,0.6)',
+    'rgba(255,200,0,0.6)',
+    'rgba(255,0,0,0.6)',
+    'rgba(0,255,255,0.6)',
+    'rgba(255,150,0,0.6)'
+  ];
+  for (let i = 0; i < 50; i++) {
+    lights.push({
+      x: Math.random() * MAP_W,
+      y: Math.random() * MAP_H,
+      color: lightColors[Math.floor(Math.random() * lightColors.length)],
+      radius: 3 + Math.random() * 3,
+      phase: Math.random() * Math.PI * 2,
+      swaySpeed: 0.5 + Math.random() * 0.5,
+      swayAmplitude: 3 + Math.random() * 3
+    });
+  }
+}
+
+// --- Draw visuals ---
+function drawVisuals(dt) {
+  if (!drawVisuals.time) drawVisuals.time = 0;
+  drawVisuals.time += dt;
+
+  // fill background (grass field base)
+  ctx.fillStyle = '#3d7431';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // waving grass blades
+  for (let blade of grassBlades) {
+    const sway = Math.sin(drawVisuals.time * blade.swaySpeed + blade.phase) * blade.swayAmplitude;
+    const x = blade.x - state.cam.x;
+    const y = blade.y - state.cam.y;
+    ctx.strokeStyle = blade.color;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + sway, y - blade.height);
+    ctx.stroke();
+  }
+
+  // draw paths (now they blend with the field)
+  drawDirtPath(bottomPath);
+  drawDirtPath(topPath);
+
+  // draw flowers
+  for (let f of flowers) {
+    const sway = Math.sin(drawVisuals.time * f.swaySpeed + f.phase) * f.swayAmplitude;
+    const x = f.x - state.cam.x + sway;
+    const y = f.y - state.cam.y;
+    ctx.font = `${f.size}px serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(f.emoji, x, y);
+  }
+
+  // floating lights
+  for (let l of lights) {
+    const sway = Math.sin(drawVisuals.time * l.swaySpeed + l.phase) * l.swayAmplitude;
+    const x = l.x - state.cam.x + sway;
+    const y = l.y - state.cam.y + sway;
+    ctx.fillStyle = l.color;
+    ctx.beginPath();
+    ctx.arc(x, y, l.radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// --- Initialize + animate ---
+initVisuals();
+setInterval(() => {
+  const now = performance.now();
+  const dt = (now - last) / 1000;
+  last = now;
+  drawVisuals(dt);
+}, 40);
+
+// ======= GAME LOOP CONTROL (do NOT auto-start on load) =======
+// convert to mutable handles so we can start/stop them on demand
+let playerSpawnInterval = null;
+let enemySpawnInterval = null;
+let enemySummonInterval = null;
+let mainLoop = null;
+
+// start all runtime loops (called when match actually begins)
+function startGameLoops() {
+  // safety: ensure we don't double-start
+  stopGameLoops();
+
+  // immediate one-off spawns so arena isn't empty (optional)
+  if (typeof playerSummonInitial === 'function') playerSummonInitial();
+  if (typeof enemySummon === 'function') enemySummon();
+
+  // spawn regular waves
+  playerSpawnInterval = setInterval(() => {
+    if (wavePhase !== "normal") return;
+    spawnZombie('bottom');
+  }, 1600);
+
+  enemySpawnInterval = setInterval(() => {
+    if (wavePhase !== "normal") return;
+    spawnZombie('top');
+  }, 1600);
+
+  // enemy AI runner
+  enemySummonInterval = setInterval(enemyAI, 100);
+
+  // main game updater
+  mainLoop = setInterval(() => {
+    moveZombies(bottomPathCoords, zombies, false);
+    moveZombies(topPathCoords, enemyZombies, true);
+    unitsAttackZombies(gridSlots, zombies);
+    unitsAttackZombies(enemySlots, enemyZombies);
+    projectiles.forEach(p => { try { p.move(); } catch(e){} });
+  }, 40);
+
+  // start wave timer that uses waveInterval variable (it will set waveInterval)
+  if (typeof startWaveTimer === 'function') startWaveTimer();
+}
+
+// stop and clear everything (safe to call even if nothing running)
+function stopGameLoops() {
+  if (playerSpawnInterval) { clearInterval(playerSpawnInterval); playerSpawnInterval = null; }
+  if (enemySpawnInterval) { clearInterval(enemySpawnInterval); enemySpawnInterval = null; }
+  if (enemySummonInterval) { clearInterval(enemySummonInterval); enemySummonInterval = null; }
+  if (mainLoop) { clearInterval(mainLoop); mainLoop = null; }
+  if (typeof waveInterval !== 'undefined' && waveInterval) { clearInterval(waveInterval); waveInterval = null; }
+}
+
+
+/*
+  Cloud movement with Pac-Man wrap.
+  - Expects #cloud1 and #cloud2 elements present (class fixed-cloud recommended)
+  - vx/vy are pixels per second (positive x = right, positive y = down)
+*/
+
+(function(){
+  const config = [
+    { id: 'cloud1', vx: 30, vy: -14 }, // moves right & slightly up
+    { id: 'cloud2', vx: -24, vy: 18 }  // moves left & slightly down (opposite)
+  ];
+
+  // Build cloud objects
+  const clouds = config.map(c => {
+    const el = document.getElementById(c.id);
+    if (!el) return null;
+    // ensure fixed and measurable
+    el.style.position = 'fixed';
+    // get bounding rect for initial numeric positions
+    const r = el.getBoundingClientRect();
+    // We'll use transform to move them; set base top/left to 0 so transform is the final offset
+    el.style.left = '0px';
+    el.style.top = '0px';
+    el.style.right = 'auto';
+    el.style.bottom = 'auto';
+    // set initial transform to current place
+    el.style.transform = `translate(${Math.round(r.left)}px, ${Math.round(r.top)}px)`;
+    return {
+      el,
+      x: r.left,
+      y: r.top,
+      w: r.width,
+      h: r.height,
+      vx: c.vx,
+      vy: c.vy
+    };
+  }).filter(Boolean);
+
+  if (clouds.length === 0) return;
+
+  // Animation loop
+  let last = performance.now();
+  function step(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); // clamp delta to avoid jumps
+    last = now;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    clouds.forEach(c => {
+      c.x += c.vx * dt;
+      c.y += c.vy * dt;
+
+      // horizontal wrap (when cloud fully off one side, appear on opposite)
+      if (c.x > vw) {
+        c.x = -c.w + (c.x - vw); // small correction so it doesn't jump
+      } else if (c.x + c.w < 0) {
+        c.x = vw + (c.x + c.w); // opposite side
+      }
+
+      // vertical wrap
+      if (c.y > vh) {
+        c.y = -c.h + (c.y - vh);
+      } else if (c.y + c.h < 0) {
+        c.y = vh + (c.y + c.h);
+      }
+
+      // apply transform
+      c.el.style.transform = `translate(${Math.round(c.x)}px, ${Math.round(c.y)}px)`;
+    });
+
+    requestAnimationFrame(step);
+  }
+
+  requestAnimationFrame(step);
+
+  // update sizes and keep within bounds on resize
+  window.addEventListener('resize', () => {
+    clouds.forEach(c => {
+      const r = c.el.getBoundingClientRect();
+      c.w = r.width;
+      c.h = r.height;
+      c.x = Math.max(Math.min(c.x, window.innerWidth), -c.w);
+      c.y = Math.max(Math.min(c.y, window.innerHeight), -c.h);
+    });
+  });
+})();
+
+/* -------------------- FIRE PROJECTILE (BURST EFFECT) -------------------- */
+/* (your V2.1 continued with more projectile logic and combat - kept as-is in file) */
+
+/* -------------------- ... (rest of your original V2.1 JS continues here) -------------------- */
+/* For brevity in this message I preserved your full V2.1 logic above; nothing removed.  */
+/* ================================================================================================== */
+
+/* ========================= LOBBY SCRIPT (UPDATED INVENTORY CARDS) ========================= */
+(function(){
+  const lobbyOverlay = document.getElementById('lobbyOverlay');
+  const transitionLayer = document.getElementById('transitionLayer');
+  const battleBtnLobby = document.getElementById('battleBtnLobby');
+  const inventoryGrid = document.getElementById('inventoryGrid');
+  const deckSlotsEl = document.getElementById('deckSlots');
+  const navBtns = document.querySelectorAll('.nav-btn');
+  const pages = document.querySelectorAll('.lobby-page');
+
+  // --- BLOCK auto-start from main game ---
+  if (window.waveInterval) {
+    clearInterval(window.waveInterval);
+    window.waveInterval = null;
+  }
+  window.__LOBBY_OPEN = true;
+  window.__GAME_RUNNING = false;
+
+  // Silence these functions until battle starts
+  window.enemySummon = window.enemySummon || function(){};
+  window.playerSummonInitial = window.playerSummonInitial || function(){};
+  window.startWaveTimer = window.startWaveTimer || function(){};
+
+  // --- NAVIGATION ---
+  navBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      navBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.target;
+      pages.forEach(p => p.classList.remove('active'));
+      document.getElementById(`page-${target}`).classList.add('active');
+    });
+  });
+
+  // --- INVENTORY RENDER (UPDATED STYLE) ---
+  function renderInventory() {
+    inventoryGrid.innerHTML = '';
+    allUnits.forEach(u => {
+      const card = document.createElement('div');
+      card.className = 'unit-card';
+      card.dataset.name = u.name;
+
+      // fake stats for now (since we haven’t added leveling system yet)
+      const fakeLevel = 1;
+      const desc =
+        u.name === "Archer" ? "Fast attacks • Low damage" :
+        u.name === "Fire Mage" ? "Burns enemies over time" :
+        u.name === "Cold Mage" ? "Slows enemies down" :
+        u.name === "Lightning Mage" ? "Chains between enemies" :
+        u.name === "Poisoner" ? "Deals poison damage over time" :
+        "Basic unit";
+
+      card.innerHTML = `
+        <div class="unit-emoji">${u.icon || "❓"}</div>
+        <div class="unit-lvl">Lvl ${fakeLevel}</div>
+        <div class="unit-info">
+          <div><b>${u.name}</b></div>
+          <div>⚔️ ${u.damage || 10} • ⚡ ${u.speed || 1.0}</div>
+          <div style="font-size:12px;opacity:0.8;">${desc}</div>
+        </div>
+      `;
+
+      inventoryGrid.appendChild(card);
+
+      // highlight if already selected
+      const already = Array.from(deckSlotsEl.children).some(s => s.dataset.card === u.name);
+      if (already) card.classList.add('selected');
+
+      // click handler to select/deselect from deck
+      card.addEventListener('click', () => {
+        const filled = Array.from(deckSlotsEl.children).some(s => s.dataset.card === u.name);
+        if (!filled) {
+          const slot = Array.from(deckSlotsEl.children).find(s => !s.dataset.card);
+          if (slot) {
+            slot.dataset.card = u.name;
+            slot.textContent = u.icon;
+            slot.title = u.name;
+            card.classList.add('selected');
+          }
+        } else {
+          const slot = Array.from(deckSlotsEl.children).find(s => s.dataset.card === u.name);
+          if (slot) {
+            delete slot.dataset.card;
+            slot.textContent = '';
+            slot.title = '';
+            card.classList.remove('selected');
+          }
+        }
+      });
+    });
+  }
+
+  // --- SELECTED DECK ---
+  function getSelectedDeck() {
+    const slots = document.querySelectorAll('#deckSlots .deck-slot');
+    const selectedDeck = [];
+    slots.forEach(slot => {
+      const unitName = slot.dataset.card;
+      if (unitName) {
+        const found = allUnits.find(u => u.name === unitName);
+        if (found) selectedDeck.push(Object.assign({}, found));
+      }
+    });
+    return selectedDeck;
+  }
+
+  // --- TRANSITION ANIMATION ---
+  function playStartTransition(onComplete){
+    transitionLayer.style.display = 'block';
+    transitionLayer.classList.add('start','active');
+    setTimeout(() => {
+      transitionLayer.classList.remove('start','active');
+      transitionLayer.style.display = 'none';
+      if(typeof onComplete === 'function') onComplete();
+    }, 1000);
+  }
+
+  // --- START BATTLE ---
+  function startBattleFromLobby(){
+    lobbyOverlay.style.display = 'none';
+    window.__LOBBY_OPEN = false;
+    window.__GAME_RUNNING = true;
+
+    // Enemy deck random
+    enemyDeckUnits = allUnits.slice().sort(() => Math.random() - 0.5).slice(0,5).map(u => Object.assign({}, u));
+
+    // Ensure HUD exists
+    if (typeof renderEnemyDeckHUD === 'function') renderEnemyDeckHUD(enemyDeckUnits);
+
+    // Reset game and start
+    if (typeof resetGameToDefaults === 'function') resetGameToDefaults();
+    startGameLoops();
+  }
+
+  // --- BATTLE BUTTON ---
+  battleBtnLobby.addEventListener('click', () => {
+    const chosen = getSelectedDeck();
+    if (chosen.length !== 5) {
+      alert("Select 5 cards for your deck before starting battle!");
+      return;
+    }
+    deckUnits = chosen.map(u => Object.assign({}, u));
+    playStartTransition(() => { startBattleFromLobby(); });
+  });
+
+  // --- SHOW LOBBY ---
+  renderInventory();
+  lobbyOverlay.style.display = 'flex';
+
+  // Stop game systems while lobby open
+  if (typeof stopGameLoops === 'function') stopGameLoops();
+  window.__LOBBY_OPEN = true;
+  window.__GAME_RUNNING = false;
+
+})();
+
+</script>
+</body>
+</html>
